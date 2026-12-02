@@ -52,7 +52,7 @@ function posterCard(work) {
       <a class="poster-card" href="#/work/${work.id}">
         <div class="poster" data-poster="${work.id}"><span class="poster-fallback">${work.title}</span></div>
         <h3 class="poster-title">${work.title}</h3>
-        <p class="poster-meta">${work.year} · ${COUNTRY_LABELS[work.country]} · ${TYPE_LABELS[work.type]}</p>
+        <p class="poster-meta">${work.year ?? '연도 미상'} · ${COUNTRY_LABELS[work.country]} · ${TYPE_LABELS[work.type]}</p>
       </a>
     </li>`;
 }
@@ -75,7 +75,7 @@ function renderHome() {
     </div>
     <div>
       <h3 class="today-pick-title"><a href="#/work/${work.id}">${work.title}</a></h3>
-      <p class="poster-meta">${work.year} · ${COUNTRY_LABELS[work.country]} · ${TYPE_LABELS[work.type]}</p>
+      <p class="poster-meta">${work.year ?? '연도 미상'} · ${COUNTRY_LABELS[work.country]} · ${TYPE_LABELS[work.type]}</p>
       <p class="today-pick-text">${work.synopsis}</p>
     </div>`;
   fillPosters(pick);
@@ -135,7 +135,7 @@ function renderDetail(id) {
       <div class="detail-info">
         ${entry ? `<span class="archive-badge">보관됨 · ${STATUS_LABELS[entry.status]}</span>` : ''}
         <h1 class="page-title" tabindex="-1">${work.title}</h1>
-        <p class="poster-meta">${work.year} · ${COUNTRY_LABELS[work.country]} · ${TYPE_LABELS[work.type]}</p>
+        <p class="poster-meta">${work.year ?? '연도 미상'} · ${COUNTRY_LABELS[work.country]} · ${TYPE_LABELS[work.type]}</p>
         <div class="detail-actions">
           <!-- 토글 버튼: 읽어 주는 이름은 고정하고 눌림 여부는 aria-pressed로 알린다 -->
           <button type="button" class="${entry ? 'button-archive' : 'button-primary'}" data-action="save" data-id="${id}"
@@ -167,6 +167,7 @@ function renderDetail(id) {
       <h2 class="section-title">줄거리 <span class="poster-meta">TMDB 제공</span></h2>
       <p class="detail-text"></p>
     </section>
+    ${watchSection(work)}
     <section class="detail-section">
       <h2 class="section-title">태그</h2>
       <ul class="topic-list">
@@ -193,7 +194,7 @@ function filmFrame(work, entry, frameNumber) {
           <span class="frame-number" aria-hidden="true">FRAME ${frameNumber}</span>
         </div>
         <h3 class="poster-title">${work.title}</h3>
-        <p class="poster-meta">${work.year} · ${COUNTRY_LABELS[work.country]} · ${TYPE_LABELS[work.type]}</p>
+        <p class="poster-meta">${work.year ?? '연도 미상'} · ${COUNTRY_LABELS[work.country]} · ${TYPE_LABELS[work.type]}</p>
       </a>
       <span class="archive-badge">${STATUS_LABELS[entry.status]}</span>
       <div class="archive-actions">
@@ -302,12 +303,13 @@ function resetExplore(query = '') {
   });
 }
 
-// ---------- 해시 라우팅: #/ · #/explore?q=검색어 · #/work/작품id · #/archive ----------
+// ---------- 해시 라우팅: #/ · #/explore?q=검색어 · #/work/작품id · #/timeline?tab=시대 · #/archive ----------
 function parseRoute() {
   const [path, queryString = ''] = location.hash.slice(1).split('?');
   if (path === '/explore') return { view: 'explore', queryString };
   if (path === '/archive') return { view: 'archive' };
   if (path === '/my') return { view: 'my' };
+  if (path === '/timeline') return { view: 'timeline', queryString };
   if (path.startsWith('/work/')) return { view: 'detail', id: path.slice('/work/'.length) };
   return { view: 'home' };
 }
@@ -319,6 +321,7 @@ function renderCurrent() {
   if (view === 'archive') renderArchive();
   if (view === 'detail') renderDetail(id);
   if (view === 'my') renderMy();
+  if (view === 'timeline') renderTimeline();
 }
 
 function route() {
@@ -339,6 +342,15 @@ function route() {
     const query = new URLSearchParams(queryString).get('q');
     // 주제·홈 검색으로 들어오면 새 탐색으로 시작하고, 메뉴로 들어오면 이전 조건을 유지한다
     if (query !== null) resetExplore(query);
+  }
+  // 상세의 '연표에서 보기'는 그 작품의 시대 탭을 열어 준다
+  if (view === 'timeline') {
+    const tab = new URLSearchParams(queryString).get('tab');
+    if (tab && TABS.some((t) => t.id === tab)) {
+      tl.tab = tab;
+      tl.q = '';
+      document.getElementById('tl-find').value = '';
+    }
   }
   renderCurrent();
   window.scrollTo(0, 0);
@@ -385,6 +397,7 @@ document.addEventListener('click', (event) => {
   if (action === 'status') setStatus(id, status);
   if (action === 'rating') setRating(id, Number(rating));
   if (action === 'remove-ott') removeSubscription(id);
+  if (action === 'seen') toggleSeen(id);
   renderCurrent();
   // 다시 그리면 포커스가 사라지므로 같은 버튼(없으면 화면 제목)으로 되돌린다
   const sameButton = `[data-action="${action}"][data-id="${id}"]${status ? `[data-status="${status}"]` : ''}${rating ? `[data-rating="${rating}"]` : ''}`;
