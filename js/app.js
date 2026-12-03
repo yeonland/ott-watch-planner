@@ -80,7 +80,73 @@ function renderHome() {
     </div>`;
   fillPosters(pick);
 
+  renderContinue();
   renderCollection();
+}
+
+// ---------- 회차: 마지막으로 본 화와 날짜 ----------
+const STALE_DAYS = 30; // 이만큼 안 보면 '멈춤'으로 알려 준다
+
+function formatMonthDay(dateText) {
+  const [, month, day] = dateText.split('-').map(Number);
+  return `${month}월 ${day}일`;
+}
+
+function relativeDay(dateText) {
+  const days = daysBetween(dateText, today());
+  if (days <= 0) return '오늘';
+  if (days === 1) return '어제';
+  return `${days}일 전`;
+}
+
+// '12화까지 · 12월 2일' (+ 오래 쉬었으면 '34일째 멈춤')
+function progressText(entry) {
+  const lastAt = entry.episodeAt || entry.savedAt;
+  const days = daysBetween(lastAt, today());
+  return [entry.episode ? `${entry.episode}화까지` : '시청 중', entry.episodeAt && formatMonthDay(entry.episodeAt),
+    days >= STALE_DAYS && `${days}일째 멈춤`].filter(Boolean).join(' · ');
+}
+
+const isStale = (entry) => daysBetween(entry.episodeAt || entry.savedAt, today()) >= STALE_DAYS;
+
+// 회차가 있는 작품(드라마·시리즈)만 회차를 적는다. 영화는 감상 완료 날짜만 둔다
+const hasEpisodes = (work) => work.media === 'tv';
+
+function renderContinue() {
+  const items = continueWatching(works);
+  document.getElementById('continue-section').hidden = items.length === 0;
+  const list = document.getElementById('continue-list');
+  list.innerHTML = items.map(({ id, entry }) => {
+    const work = findWork(id);
+    return `
+    <li class="poster-item">
+      <a class="poster-card" href="#/work/${work.id}">
+        <div class="poster" data-poster="${work.id}"><span class="poster-fallback">${work.title}</span></div>
+        <h3 class="poster-title">${work.title}</h3>
+        <p class="poster-meta progress-meta${isStale(entry) ? ' is-stale' : ''}">${progressText(entry)}</p>
+      </a>
+    </li>`;
+  }).join('');
+  fillPosters(list);
+}
+
+function episodeForm(work, entry) {
+  if (!hasEpisodes(work) || entry?.status === 'watched') return '';
+  const id = work.id;
+  return `
+        <form class="episode-form" data-episode-form="${id}" novalidate>
+          <label class="episode-label" for="episode-${id}">몇 화까지 봤어요?</label>
+          <div class="episode-row">
+            <input id="episode-${id}" class="episode-input" type="number" inputmode="numeric" min="1" max="${MAX_EPISODE}" step="1"
+              value="${entry?.episode ?? ''}" placeholder="예: 12">
+            <span class="episode-unit">화</span>
+            <button type="submit" class="button-secondary">저장</button>
+            <button type="button" class="button-primary" data-action="episode-next" data-id="${id}">+1화</button>
+          </div>
+          <p class="stats-note" id="episode-note-${id}" role="status">${entry?.episodeAt
+            ? `마지막으로 본 날 ${formatMonthDay(entry.episodeAt)} (${relativeDay(entry.episodeAt)})`
+            : '숫자를 적으면 오늘 날짜로 기록되고 시청 중으로 보관돼요.'}</p>
+        </form>`;
 }
 
 // 기획전: 화살표로 하나씩 넘긴다 (끝에서 넘기면 처음으로)
@@ -148,6 +214,7 @@ function renderDetail(id) {
             <button type="button" class="status-button" data-action="status" data-status="${status}" data-id="${id}"
               aria-pressed="${entry?.status === status}">${STATUS_LABELS[status]}</button>`).join('')}
         </div>
+        ${episodeForm(work, entry)}
         ${entry?.status === 'watched' ? `
           <div class="rating-group" role="group" aria-label="별점">
             ${[1, 2, 3, 4, 5].map((score) => `
@@ -197,6 +264,7 @@ function filmFrame(work, entry, frameNumber) {
         <p class="poster-meta">${work.year ?? '연도 미상'} · ${COUNTRY_LABELS[work.country]} · ${TYPE_LABELS[work.type]}</p>
       </a>
       <span class="archive-badge">${STATUS_LABELS[entry.status]}</span>
+      ${entry.status === 'watching' ? `<p class="frame-progress${isStale(entry) ? ' is-stale' : ''}">${progressText(entry)}</p>` : ''}
       <div class="archive-actions">
         <label class="visually-hidden" for="status-${work.id}">${work.title} 감상 상태</label>
         <select id="status-${work.id}" class="status-select" data-status-for="${work.id}">
@@ -398,6 +466,7 @@ document.addEventListener('click', (event) => {
   if (action === 'rating') setRating(id, Number(rating));
   if (action === 'remove-ott') removeSubscription(id);
   if (action === 'seen') toggleSeen(id);
+  if (action === 'episode-next') setEpisode(id, (library[id]?.episode || 0) + 1);
   renderCurrent();
   // 다시 그리면 포커스가 사라지므로 같은 버튼(없으면 화면 제목)으로 되돌린다
   const sameButton = `[data-action="${action}"][data-id="${id}"]${status ? `[data-status="${status}"]` : ''}${rating ? `[data-rating="${rating}"]` : ''}`;
@@ -411,6 +480,20 @@ document.addEventListener('change', (event) => {
   setStatus(id, event.target.value);
   renderArchive();
   document.getElementById(`status-${id}`)?.focus();
+});
+
+// 회차 저장: 빈 값이면 회차 기록만 지우고, 잘못된 숫자면 저장하지 않고 알려 준다
+document.addEventListener('submit', (event) => {
+  const id = event.target.dataset?.episodeForm;
+  if (!id) return;
+  event.preventDefault();
+  const raw = document.getElementById(`episode-${id}`).value.trim();
+  if (!setEpisode(id, raw === '' ? null : Number(raw))) {
+    document.getElementById(`episode-note-${id}`).textContent = `1~${MAX_EPISODE.toLocaleString('ko-KR')} 사이의 정수로 적어 주세요.`;
+    return;
+  }
+  renderDetail(id);
+  document.getElementById(`episode-${id}`)?.focus();
 });
 
 document.getElementById('collection-prev').addEventListener('click', () => moveCollection(-1));
