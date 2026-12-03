@@ -25,6 +25,7 @@ function saveSubscriptions() {
   } catch {
     // 저장이 막힌 환경: 이번 방문 동안만 유지된다
   }
+  if (typeof onRecordsSaved === 'function') onRecordsSaved();
 }
 
 // 잘못된 값이면 저장하지 않고 false를 돌려준다

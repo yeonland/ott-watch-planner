@@ -6,7 +6,7 @@
 
 **SCENE SIDE**는 영화관에서 상영작을 고르듯 새로운 작품을 발견하고, 마음에 남은 작품을 필름의 한 장면처럼 보관하는 경험을 지향합니다.
 
-> **프로젝트 상태 (2026-10-22 기준):** 서버 없이 동작하는 정적 웹 MVP. **홈 · 탐색 · 연표 · 작품 상세 · 보관함 · 마이** 여섯 화면이 구현되어 있고, 기록은 브라우저(`localStorage`)에만 저장됩니다.
+> **프로젝트 상태 (2026-12-03 기준):** 정적 웹 MVP. **홈 · 탐색 · 연표 · 작품 상세 · 보관함 · 마이** 여섯 화면이 구현되어 있습니다. 기록은 기본적으로 브라우저(`localStorage`)에 저장되고, 마이에서 로그인(구글·이메일 링크)하면 Supabase 클라우드에 저장되어 기기끼리 맞춰집니다.
 >
 > - **구현됨:** 제목·주제 검색과 국가·장르·시대·소재 필터, 보관/감상 상태/별점, 회차 기록(몇 화까지·날짜)과 홈 '이어서 볼 작품', 필름 프레임 보관함, 월간 통계, 직접 입력하는 OTT 구독 합계·다음 결제일, 월간 리포트 문구 공유, 시대극 연표(배경 시대순 450편 + 볼 수 있는 곳, 내 구독 필터)
 > - **예정 (미구현):** 역사·문화 배경 설명, 한 줄 감상, 리포트 이미지 카드, 반응형·접근성 최종 점검, 사용자 테스트
@@ -279,7 +279,7 @@ SCENE SIDE는 작품명·장르 중심의 검색을 넘어 **주제와 맥락으
 
 - [ ] OTT 제공처 정보 연동
 - [ ] 개인화 추천 / 고급 취향 통계 / 공유 카드
-- [ ] 로그인·기기간 데이터 동기화
+- [x] 로그인·기기간 데이터 동기화 (2026-12-03: Supabase, 구글·이메일 링크 로그인. 로그인하지 않으면 브라우저 저장)
 - [ ] OTT 구독 고도화: 연간 결제, 결제일 알림, 캘린더 내보내기 (직접 입력한 구독료 합계·다음 결제일 확인은 마이에 구현됨)
 - [ ] AI 기능·자동 수집 및 고급 기록 기능
 
@@ -307,23 +307,42 @@ ott-watch-planner/
 │   ├── search.js       # 제목·태그 검색과 필터
 │   ├── library.js      # 보관·감상·별점·회차 기록(localStorage), 월간 통계, 이어서 볼 작품
 │   ├── subscriptions.js # 직접 입력한 OTT 구독, 합계·다음 결제일 계산
-│   └── app.js          # 화면 전환, 렌더링, TMDB 포스터 불러오기
-├── api/tmdb.js         # Vercel 서버리스 TMDB 프록시 (키 숨김)
-└── tests/              # 검색·기록·구독 계산·연표 합치기 테스트
+│   ├── sync.js         # 브라우저 기록과 클라우드 기록 합치기 규칙 (순수 함수)
+│   ├── app.js          # 화면 전환, 렌더링, TMDB 포스터 불러오기
+│   └── cloud.js        # 클라우드 저장: Supabase 로그인, 기록 올리기·받기
+├── api/
+│   ├── tmdb.js         # Vercel 서버리스 TMDB 프록시 (키 숨김)
+│   └── config.js       # 브라우저용 Supabase 공개 설정 (Vercel 환경 변수)
+├── supabase/schema.sql # 클라우드 저장 테이블 + 행 수준 보안(RLS)
+└── tests/              # 검색·기록·구독 계산·연표 합치기·동기화 테스트
 ```
 
 ### 실행 방법
 
 - **포스터 없이 빠르게 확인:** `index.html`을 브라우저로 엽니다. API 없이 제목 플레이스홀더로 동작합니다.
 - **포스터까지 확인:** [TMDB](https://www.themoviedb.org/settings/api)에서 "API 읽기 액세스 토큰"을 발급한 뒤, Vercel 프로젝트 환경 변수 `TMDB_API_KEY`에 넣고 배포하거나 `vercel dev`로 실행합니다(로컬은 `.env.local`에 `TMDB_API_KEY=...`).
-- **테스트:** `node tests/search.test.js`, `node tests/library.test.js`, `node tests/subscriptions.test.js`, `node tests/timeline.test.js`
+- **테스트:** `node tests/search.test.js`, `node tests/library.test.js`, `node tests/subscriptions.test.js`, `node tests/timeline.test.js`, `node tests/sync.test.js`
 
-서버·로그인 없이 동작하며, 보관·감상 기록과 구독 정보는 현재 브라우저에만 저장됩니다.
+로그인 없이도 모든 기능이 동작하며, 이때 기록은 현재 브라우저에만 저장됩니다.
+
+### 클라우드 저장 설정 (Supabase)
+
+설정하지 않으면 마이의 로그인 버튼이 숨겨지고 브라우저 저장만 씁니다.
+
+1. [Supabase](https://supabase.com)에서 프로젝트를 만듭니다(무료 요금제로 충분).
+2. **SQL Editor**에 `supabase/schema.sql`을 붙여 넣고 Run 합니다. 계정마다 한 줄씩 기록을 저장하는 `user_records` 테이블과, 본인 기록만 읽고 쓰게 하는 행 수준 보안(RLS)이 만들어집니다.
+3. **Project Settings → API Keys**에서 Project URL과 publishable 키(또는 anon 키)를 복사해 Vercel 환경 변수 `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`에 넣고 다시 배포합니다. **service_role(secret) 키는 절대 넣지 않습니다.**
+4. **Authentication → URL Configuration**에서 Site URL을 `https://ott-watch-planner.vercel.app`으로, Redirect URLs에 같은 주소를 추가합니다(로컬 테스트는 `http://localhost:3000`도 추가).
+5. 이메일 링크 로그인은 바로 동작합니다. Supabase 기본 메일 발송은 시간당 몇 통으로 제한되므로, 사용자가 늘면 **Authentication → SMTP**에 직접 메일 서비스를 연결합니다.
+6. (선택) 구글 로그인: Google Cloud Console에서 OAuth 클라이언트(웹 애플리케이션)를 만들고 승인된 리디렉션 URI에 `https://<프로젝트>.supabase.co/auth/v1/callback`을 넣은 뒤, 클라이언트 ID·비밀번호를 Supabase **Authentication → Providers → Google**에 입력합니다.
+
+동기화 규칙: 평소에는 클라우드 기록이 기준입니다. 이 브라우저에서 처음 로그인할 때와, 로그인한 채 저장한 기록이 클라우드에 못 올라갔을 때만 두 기록을 합치며, 같은 작품은 더 늦게 바뀐 쪽(날짜가 같으면 클라우드 쪽)을 남깁니다. 로그아웃하면 이 브라우저의 기록은 지워지고 계정의 기록은 남습니다.
 
 ### 초기 구현 기술
 
 - HTML5, CSS3, JavaScript
 - 최초 MVP: 로컬 작품 데이터 및 `localStorage`
+- **클라우드 저장 (결정: 2026-12-03):** Supabase(Postgres + 인증). 로그인은 구글(한 번 탭)과 이메일 링크(설정 없이 바로 동작) 두 가지. 로그인하지 않은 사용자는 계속 브라우저 저장
 - **React/Vite/TypeScript 전환은 필수 아님.** 기존 정적 구조에서 기능 검증이 가능하면 우선 유지
 - 백엔드·인증은 필요가 분명해진 다음 도입
 - **작품 메타데이터 API (결정: 2026-10-22):** 포스터와 줄거리는 TMDB API로 가져옵니다. API 키는 브라우저에 노출하지 않도록 Vercel 서버리스 함수(`api/tmdb.js`)가 대신 호출하고, 키는 Vercel 환경 변수 `TMDB_API_KEY`(TMDB의 "API 읽기 액세스 토큰")에 둡니다. API를 쓸 수 없으면 포스터 없이 제목과 직접 정리한 소개로 동작합니다.
@@ -398,7 +417,8 @@ const userLibrary = {
 - 작품 데이터의 국가·시대·태그·배경 정보는 검증 가능하게 관리
 - 포스터·줄거리·제공처 정보는 사용 권한과 출처를 확인한 데이터만 실제 서비스에 사용
 - 테스트 데이터는 테스트용임을 명확히 구분
-- `localStorage`는 현재 브라우저 안에만 저장되고 기기 간 동기화되지 않는다는 한계를 UI/문서에 안내
+- 로그인하지 않으면 `localStorage`가 현재 브라우저 안에만 저장되고 기기 간 동기화되지 않는다는 한계를 UI/문서에 안내
+- 클라우드 기록은 Supabase 행 수준 보안으로 본인만 읽고 쓰며, 계정을 지우면 기록도 함께 지워짐(`on delete cascade`)
 - API 비밀 키·OTT 비밀번호는 클라이언트 코드에 넣거나 수집하지 않음
 
 ---

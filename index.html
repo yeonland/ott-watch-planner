@@ -179,7 +179,7 @@
                 <a href="#/explore?q=" class="button-archive">작품 찾으러 가기</a>
             </div>
             <p id="archive-filter-empty" class="empty-state" hidden>이 분류에는 아직 작품이 없어요.</p>
-            <p class="archive-note">보관함은 지금 쓰는 브라우저에만 저장돼요. 다른 기기와 동기화되지 않고, 브라우저 데이터를 지우면 함께 사라져요.</p>
+            <p class="archive-note" id="archive-note">보관함은 지금 쓰는 브라우저에만 저장돼요. 다른 기기와 맞추려면 마이에서 로그인하세요.</p>
         </section>
 
         <!-- 마이 -->
@@ -234,9 +234,35 @@
             </button>
             <p id="share-status" class="stats-note" role="status"></p>
 
+            <!-- 클라우드 저장: 로그인하면 기록을 계정에 저장한다 (js/cloud.js). 서버 설정이 없으면 안내만 보인다 -->
+            <section class="my-card" aria-labelledby="cloud-title">
+                <h2 id="cloud-title" class="my-card-title">클라우드 저장</h2>
+                <p id="cloud-message" class="stats-note"></p>
+                <div id="cloud-signed-out" class="cloud-panel" hidden>
+                    <button type="button" id="cloud-google" class="button-primary">
+                        <i class="fab fa-google" aria-hidden="true"></i> 구글로 로그인
+                    </button>
+                    <form id="cloud-email-form" class="cloud-email" novalidate>
+                        <label for="cloud-email" class="cloud-email-label">또는 이메일로 로그인 링크 받기</label>
+                        <div class="cloud-email-row">
+                            <input id="cloud-email" class="cloud-email-input" type="email" autocomplete="email" inputmode="email" placeholder="name@example.com">
+                            <button type="submit" class="button-secondary">링크 받기</button>
+                        </div>
+                    </form>
+                    <p id="cloud-login-status" class="stats-note" role="status"></p>
+                </div>
+                <div id="cloud-signed-in" class="cloud-panel" hidden>
+                    <p class="cloud-account"><i class="fas fa-circle-check" aria-hidden="true"></i> <span id="cloud-account"></span></p>
+                    <p id="cloud-sync" class="stats-note" role="status"></p>
+                    <button type="button" id="cloud-retry" class="text-button" hidden>지금 다시 저장</button>
+                    <button type="button" id="cloud-signout" class="button-secondary">로그아웃</button>
+                    <p class="stats-note">로그아웃하면 이 브라우저의 기록은 지워지고, 계정에 저장된 기록은 그대로 남아요.</p>
+                </div>
+            </section>
+
             <section class="my-card" aria-labelledby="settings-title">
                 <h2 id="settings-title" class="my-card-title">설정</h2>
-                <p class="stats-note">기록은 이 브라우저에만 저장돼요. 로그인과 기기 간 동기화는 아직 지원하지 않아요.</p>
+                <p class="stats-note" id="storage-note">기록은 이 브라우저에만 저장돼요. 브라우저 데이터를 지우면 함께 사라져요.</p>
                 <button type="button" id="clear-library" class="button-secondary">보관함 비우기</button>
                 <div id="clear-confirm" class="clear-confirm" hidden>
                     <p>보관한 작품과 감상 기록이 모두 지워지고 되돌릴 수 없어요. 비울까요?</p>
@@ -278,7 +304,11 @@
     <script src="./js/search.js"></script>
     <script src="./js/library.js"></script>
     <script src="./js/subscriptions.js"></script>
+    <script src="./js/sync.js"></script>
     <script src="./js/timeline.js"></script>
     <script src="./js/app.js"></script>
+    <!-- 클라우드 저장: 불러오지 못해도 브라우저 저장으로 계속 동작한다 -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js"></script>
+    <script src="./js/cloud.js"></script>
 </body>
 </html>

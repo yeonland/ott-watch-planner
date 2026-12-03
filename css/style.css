@@ -47,6 +47,11 @@ a {
     outline-offset: 2px;
 }
 
+/* hidden 속성은 display를 지정한 클래스보다 항상 우선한다 (숨긴 패널·확인 창이 보이지 않도록) */
+[hidden] {
+    display: none !important;
+}
+
 .visually-hidden {
     position: absolute;
     width: 1px;
@@ -957,3 +962,13 @@ a {
 .frame-progress { margin-top: 6px; font-size: 12px; color: var(--color-ivory); font-variant-numeric: tabular-nums; }
 .frame-progress.is-stale, .progress-meta.is-stale { color: var(--color-accent); }
 .progress-meta { font-variant-numeric: tabular-nums; }
+
+/* 12. 클라우드 저장 */
+.cloud-panel { display: grid; gap: 12px; margin-top: 12px; justify-items: start; }
+.cloud-email { display: grid; gap: 6px; width: 100%; }
+.cloud-email-label { font-size: 13px; color: var(--color-gray); }
+.cloud-email-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.cloud-email-input { flex: 1 1 180px; min-width: 0; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--color-gray); background: var(--color-surface); color: var(--color-ivory); font: inherit; font-size: 16px; }
+.cloud-email-input:focus-visible { border-color: var(--color-ivory); }
+.cloud-account { font-weight: 600; display: flex; align-items: center; gap: 6px; word-break: break-all; }
+.cloud-account i { color: var(--color-accent); }

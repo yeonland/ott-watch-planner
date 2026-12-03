@@ -21,6 +21,8 @@ function saveLibrary() {
   } catch {
     // 저장이 막힌 환경: 메모리의 기록은 유지되므로 화면은 계속 동작한다
   }
+  // 로그인했으면 클라우드에도 올린다 (js/cloud.js, 테스트처럼 없을 때는 건너뛴다)
+  if (typeof onRecordsSaved === 'function') onRecordsSaved();
 }
 
 // 사용자 기기 기준 날짜 (sv-SE 형식이 YYYY-MM-DD)
