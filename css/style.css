@@ -5,6 +5,10 @@
     --color-accent: #F2C94C;   /* Spotlight Yellow: 브랜드 포인트·선택 상태 (위에 올리는 글자는 검정) */
     --color-gray: #858585;     /* Film Gray: 보조 정보 글자·경계선 (배경 대비 약 4.8:1) */
     --color-archive: #A63D40;  /* Velvet Red: 보관함 전용, 글자색 금지 (위에 올리는 글자는 아이보리) */
+    /* 감상 상태 색: 보고 싶어요=노랑, 시청 중=초록, 감상 완료=Velvet Red (위에 올리는 글자는 검정·검정·아이보리) */
+    --color-want: var(--color-accent);
+    --color-watching: #6FCF97; /* Signal Green: 시청 중 전용 (검정 글자 대비 약 10:1) */
+    --color-watched: var(--color-archive);
     --color-surface: rgba(245, 240, 230, 0.06);  /* 카드·패널: 아이보리 투명도로 톤 조절 */
     --border-radius: 12px;
     /* 글꼴 (조합 4-B): 크게 쓰는 제목만 학교안심엣지, 작품 제목과 본문은 에이투지체 */
@@ -553,10 +557,26 @@ a {
     cursor: pointer;
 }
 
-/* 감상 상태도 보관 기록이라 Velvet Red로 표시 */
+/* 감상 상태는 상태마다 색을 나눈다: 보고 싶어요 노랑 · 시청 중 초록 · 감상 완료 Velvet Red */
 .status-button[aria-pressed="true"] {
-    background-color: var(--color-archive);
-    border-color: var(--color-archive);
+    background-color: var(--color-watched);
+    border-color: var(--color-watched);
+}
+
+.status-button[data-status="want"][aria-pressed="true"],
+.archive-tab[data-archive-filter="want"][aria-pressed="true"],
+.archive-badge.status-want {
+    background-color: var(--color-want);
+    border-color: var(--color-want);
+    color: var(--color-bg);
+}
+
+.status-button[data-status="watching"][aria-pressed="true"],
+.archive-tab[data-archive-filter="watching"][aria-pressed="true"],
+.archive-badge.status-watching {
+    background-color: var(--color-watching);
+    border-color: var(--color-watching);
+    color: var(--color-bg);
 }
 
 .detail-section {
@@ -585,7 +605,7 @@ a {
 
 .archive-badge {
     display: inline-block;
-    margin-top: 8px;
+    margin-top: 10px;
     padding: 3px 8px;
     border-radius: 4px;
     font-size: 12px;
@@ -680,7 +700,9 @@ a {
 .archive-actions {
     display: flex;
     flex-wrap: wrap;
-    gap: 4px 12px;
+    align-items: center;
+    gap: 8px 14px;
+    margin-top: 12px;
 }
 
 .status-select {
@@ -688,9 +710,14 @@ a {
     color: var(--color-ivory);
     border: 1px solid var(--color-gray);
     border-radius: 6px;
-    padding: 6px;
+    padding: 8px 10px;
     font-size: 13px;
 }
+
+/* 보관함 카드: 포스터·제목·상태·버튼 사이에 숨 쉴 여백을 둔다 */
+.film-frame .poster-title { margin-top: 12px; }
+#archive-list { gap: 36px 16px; }
+.archive-tabs { padding-bottom: 4px; margin-bottom: 28px; }
 
 .archive-actions .text-button {
     padding: 6px 0;
@@ -973,7 +1000,7 @@ a {
 .episode-input { width: 88px; padding: 9px 10px; border-radius: 8px; border: 1px solid var(--color-gray); background: var(--color-surface); color: var(--color-ivory); font: inherit; font-size: 16px; font-variant-numeric: tabular-nums; }
 .episode-input:focus-visible { border-color: var(--color-ivory); }
 .episode-unit { font-size: 14px; color: var(--color-gray); margin-right: 4px; }
-.frame-progress { margin-top: 6px; font-size: 12px; color: var(--color-ivory); font-variant-numeric: tabular-nums; }
+.frame-progress { margin-top: 8px; font-size: 12px; color: var(--color-ivory); font-variant-numeric: tabular-nums; }
 .frame-progress.is-stale, .progress-meta.is-stale { color: var(--color-accent); }
 .progress-meta { font-variant-numeric: tabular-nums; }
 

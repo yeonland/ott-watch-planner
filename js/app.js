@@ -199,7 +199,7 @@ function renderDetail(id) {
     <div class="detail-hero">
       <div class="poster" data-poster="${id}"><span class="poster-fallback">${work.title}</span></div>
       <div class="detail-info">
-        ${entry ? `<span class="archive-badge">보관됨 · ${STATUS_LABELS[entry.status]}</span>` : ''}
+        ${entry ? `<span class="archive-badge status-${entry.status}">보관됨 · ${STATUS_LABELS[entry.status]}</span>` : ''}
         <h1 class="page-title" tabindex="-1">${work.title}</h1>
         <p class="poster-meta">${work.year ?? '연도 미상'} · ${COUNTRY_LABELS[work.country]} · ${TYPE_LABELS[work.type]}</p>
         <div class="detail-actions">
@@ -263,7 +263,7 @@ function filmFrame(work, entry, frameNumber) {
         <h3 class="poster-title">${work.title}</h3>
         <p class="poster-meta">${work.year ?? '연도 미상'} · ${COUNTRY_LABELS[work.country]} · ${TYPE_LABELS[work.type]}</p>
       </a>
-      <span class="archive-badge">${STATUS_LABELS[entry.status]}</span>
+      <span class="archive-badge status-${entry.status}">${STATUS_LABELS[entry.status]}</span>
       ${entry.status === 'watching' ? `<p class="frame-progress${isStale(entry) ? ' is-stale' : ''}">${progressText(entry)}</p>` : ''}
       <div class="archive-actions">
         <label class="visually-hidden" for="status-${work.id}">${work.title} 감상 상태</label>
