@@ -807,9 +807,18 @@ a {
     font-size: 15px;
 }
 
+/* OTT 등록: 서비스·결제액·결제일을 한 줄씩 쌓고, 등록 버튼은 아래에 가로로 꽉 채운다 */
+#ott-form {
+    grid-template-columns: minmax(0, 1fr);
+}
+
 .ott-form-actions {
     display: flex;
     align-items: flex-end;
+}
+
+.ott-form-actions .button-primary {
+    width: 100%;
 }
 
 .ott-error {
