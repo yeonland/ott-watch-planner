@@ -34,6 +34,18 @@ function mergeSubscriptions(local, cloud, isValid) {
   return [...byId.values()];
 }
 
+// OST는 작품마다 곡 id로 합친다 (같은 id면 클라우드 쪽). clean은 ost.js의 cleanOst
+function mergeOst(local, cloud, clean) {
+  const sides = [clean(local), clean(cloud)];
+  const merged = {};
+  new Set([...Object.keys(sides[0]), ...Object.keys(sides[1])]).forEach((workId) => {
+    const byId = new Map();
+    sides.forEach((side) => (side[workId] ?? []).forEach((track) => byId.set(track.id, track)));
+    merged[workId] = [...byId.values()];
+  });
+  return clean(merged);
+}
+
 // 저장 내용 비교용: 키 순서와 상관없이 같은지
 function sameRecords(a, b) {
   const stable = (value) => JSON.stringify(value, (key, v) => (v && typeof v === 'object' && !Array.isArray(v)

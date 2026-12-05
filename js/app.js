@@ -235,6 +235,7 @@ function renderDetail(id) {
       <p class="detail-text"></p>
     </section>
     ${watchSection(work)}
+    ${ostSection(work)}
     <section class="detail-section">
       <h2 class="section-title">태그</h2>
       <ul class="topic-list">
@@ -249,6 +250,42 @@ function renderDetail(id) {
     overview.querySelector('p').textContent = info.overview; // 외부 데이터라 textContent로 넣는다
     overview.hidden = false;
   });
+}
+
+// OST: 곡 정보만 남기고, 듣기는 유튜브 검색으로 연결한다 (사용자가 적은 글자라 esc로 넣는다)
+function ostTrackItem(track, work, { showWork = false } = {}) {
+  return `
+    <li class="ost-item">
+      <div class="ost-info">
+        <p class="ost-title">${esc(track.title)}</p>
+        <p class="poster-meta">${[track.artist && esc(track.artist), showWork && `<a class="ost-work" href="#/work/${work.id}">${esc(work.title)}</a>`].filter(Boolean).join(' · ') || '가수 미입력'}</p>
+      </div>
+      <div class="ost-actions">
+        <a class="ost-play" href="${youtubeSearchUrl(track, work.title)}" target="_blank" rel="noopener noreferrer"
+          aria-label="${esc(track.title)} 유튜브에서 찾기 (새 창)"><i class="fab fa-youtube" aria-hidden="true"></i> 유튜브</a>
+        <button type="button" class="text-button" data-action="remove-ost-track" data-id="${work.id}" data-track="${track.id}"
+          aria-label="${esc(track.title)} 지우기">지우기</button>
+      </div>
+    </li>`;
+}
+
+function ostSection(work) {
+  const tracks = ostRecords[work.id] ?? [];
+  return `
+    <section class="detail-section" aria-labelledby="ost-title-${work.id}">
+      <h2 class="section-title" id="ost-title-${work.id}">기억에 남는 OST</h2>
+      ${tracks.length ? `<ul class="ost-list">${tracks.map((track) => ostTrackItem(track, work)).join('')}</ul>` : ''}
+      <form class="ost-form" data-ost-form="${work.id}" novalidate>
+        <label class="filter-field">곡 제목
+          <input name="title" type="text" maxlength="${OST_MAX_LENGTH}" autocomplete="off" placeholder="예: 나 항상 그대를" required>
+        </label>
+        <label class="filter-field">가수 (선택)
+          <input name="artist" type="text" maxlength="${OST_MAX_LENGTH}" autocomplete="off" placeholder="예: 이선희">
+        </label>
+        <button type="submit" class="button-secondary">곡 추가</button>
+        <p class="stats-note" id="ost-note-${work.id}" role="status">곡 정보만 기록해요. 듣기는 유튜브 검색으로 연결돼요.</p>
+      </form>
+    </section>`;
 }
 
 // 보관함 전용 카드: 포스터를 필름 한 컷처럼 감싼다 (탐색 결과에는 쓰지 않는다)
@@ -282,7 +319,8 @@ function renderArchive() {
     .reverse()
     .filter(([id, entry]) => findWork(id) && STATUSES.includes(entry.status))
     .sort(([, a], [, b]) => b.savedAt.localeCompare(a.savedAt));
-  const counts = { all: entries.length, want: 0, watching: 0, watched: 0 };
+  const tracks = allTracks(works);
+  const counts = { all: entries.length, want: 0, watching: 0, watched: 0, ost: tracks.length };
   entries.forEach(([, entry]) => { counts[entry.status] += 1; });
 
   document.querySelectorAll('[data-archive-filter]').forEach((tab) => {
@@ -293,13 +331,19 @@ function renderArchive() {
 
   // 프레임 번호는 보관한 순서(가장 먼저 보관한 작품이 001)라 분류 탭을 바꿔도 같은 번호가 유지된다
   const frameNumbers = new Map(entries.map(([id], index) => [id, String(entries.length - index).padStart(3, '0')]));
-  const visible = entries.filter(([, entry]) => state.archiveFilter === 'all' || entry.status === state.archiveFilter);
+  const showOst = state.archiveFilter === 'ost';
+  const visible = showOst ? [] : entries.filter(([, entry]) => state.archiveFilter === 'all' || entry.status === state.archiveFilter);
   const list = document.getElementById('archive-list');
   list.innerHTML = visible.map(([id, entry]) => filmFrame(findWork(id), entry, frameNumbers.get(id))).join('');
   fillPosters(list);
 
-  document.getElementById('archive-empty').hidden = entries.length > 0;
-  document.getElementById('archive-filter-empty').hidden = entries.length === 0 || visible.length > 0;
+  const ostList = document.getElementById('archive-ost');
+  ostList.hidden = !showOst || tracks.length === 0;
+  ostList.innerHTML = showOst ? tracks.map(({ workId, track }) => ostTrackItem(track, findWork(workId), { showWork: true })).join('') : '';
+  document.getElementById('archive-ost-empty').hidden = !showOst || tracks.length > 0;
+
+  document.getElementById('archive-empty').hidden = showOst || entries.length > 0;
+  document.getElementById('archive-filter-empty').hidden = showOst || entries.length === 0 || visible.length > 0;
 }
 
 const formatWon = (value) => `${value.toLocaleString('ko-KR')}원`;
@@ -467,6 +511,13 @@ document.addEventListener('click', (event) => {
   if (action === 'remove-ott') removeSubscription(id);
   if (action === 'seen') toggleSeen(id);
   if (action === 'episode-next') setEpisode(id, (library[id]?.episode || 0) + 1);
+  if (action === 'remove-ost-track') {
+    removeTrack(id, button.dataset.track);
+    renderCurrent();
+    // 지운 곡의 버튼은 없어졌으니 같은 작품의 OST 입력칸(보관함이면 화면 제목)으로 포커스를 옮긴다
+    (document.querySelector(`[data-ost-form="${id}"] input`) || document.querySelector('[data-view]:not([hidden]) h1'))?.focus();
+    return;
+  }
   renderCurrent();
   // 다시 그리면 포커스가 사라지므로 같은 버튼(없으면 화면 제목)으로 되돌린다
   const sameButton = `[data-action="${action}"][data-id="${id}"]${status ? `[data-status="${status}"]` : ''}${rating ? `[data-rating="${rating}"]` : ''}`;
@@ -480,6 +531,23 @@ document.addEventListener('change', (event) => {
   setStatus(id, event.target.value);
   renderArchive();
   document.getElementById(`status-${id}`)?.focus();
+});
+
+// OST 곡 추가
+document.addEventListener('submit', (event) => {
+  const id = event.target.dataset?.ostForm;
+  if (!id) return;
+  event.preventDefault();
+  const form = event.target;
+  const problem = addTrack(id, form.elements.title.value, form.elements.artist.value);
+  if (problem) {
+    document.getElementById(`ost-note-${id}`).textContent = problem;
+    form.elements.title.focus();
+    return;
+  }
+  renderDetail(id);
+  document.getElementById(`ost-note-${id}`).textContent = '곡을 남겼어요. 보관함의 OST 탭에서도 모아 볼 수 있어요.';
+  document.querySelector(`[data-ost-form="${id}"] input[name="title"]`)?.focus();
 });
 
 // 회차 저장: 빈 값이면 회차 기록만 지우고, 잘못된 숫자면 저장하지 않고 알려 준다
@@ -554,6 +622,7 @@ document.getElementById('clear-cancel').addEventListener('click', () => {
 });
 document.getElementById('clear-yes').addEventListener('click', () => {
   clearLibrary();
+  clearOst();
   renderMy();
   document.getElementById('clear-done').hidden = false;
   document.getElementById('clear-library').focus();

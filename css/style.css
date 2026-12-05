@@ -1013,3 +1013,29 @@ a {
 .cloud-email-input:focus-visible { border-color: var(--color-ivory); }
 .cloud-account { font-weight: 600; display: flex; align-items: center; gap: 6px; word-break: break-all; }
 .cloud-account i { color: var(--color-accent); }
+
+/* 13. OST: 곡 정보 + 유튜브 검색 링크 (유튜브 빨강은 브랜드 아이콘에만, 버튼은 SCENE SIDE 색을 쓴다) */
+.ost-list { list-style: none; display: grid; gap: 10px; margin-bottom: 16px; }
+.ost-item {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px;
+    padding: 14px 16px; border-radius: 10px; background-color: var(--color-surface); border: 1px solid rgba(245, 240, 230, 0.12);
+}
+.ost-info { min-width: 0; flex: 1 1 180px; }
+.ost-title { font-weight: 700; font-size: 15px; overflow-wrap: anywhere; }
+.ost-info .poster-meta { overflow-wrap: anywhere; }
+.ost-work { color: var(--color-ivory); text-decoration: underline; text-underline-offset: 3px; }
+.ost-actions { display: flex; align-items: center; gap: 14px; }
+.ost-play {
+    display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 999px;
+    border: 1px solid var(--color-ivory); color: var(--color-ivory); font-size: 13px; font-weight: 600; text-decoration: none;
+}
+.ost-play .fa-youtube { color: #FF3B30; }
+.ost-play:hover { background-color: var(--color-ivory); color: var(--color-bg); }
+.ost-actions .text-button { font-size: 13px; padding: 6px 0; }
+.ost-form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.ost-form input {
+    width: 100%; min-width: 0; box-sizing: border-box; background-color: var(--color-bg); color: var(--color-ivory);
+    border: 1px solid var(--color-gray); border-radius: 8px; padding: 10px; font: inherit; font-size: 16px;
+}
+.ost-form .button-secondary { justify-self: start; }
+#archive-ost { margin-top: 4px; }

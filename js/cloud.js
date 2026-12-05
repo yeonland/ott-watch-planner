@@ -23,6 +23,7 @@ function writeLocalRecords() {
   try {
     localStorage.setItem(LIBRARY_KEY, JSON.stringify(library));
     localStorage.setItem(SUBSCRIPTIONS_KEY, JSON.stringify(subscriptions));
+    localStorage.setItem(OST_KEY, JSON.stringify(ostRecords));
   } catch {
     // 저장이 막힌 환경: 화면의 기록은 그대로 유지된다
   }
@@ -40,7 +41,7 @@ async function pushRecords() {
   if (!cloud.user) return;
   setCloudStatus('saving');
   const { error } = await cloud.client.from('user_records').upsert({
-    user_id: cloud.user.id, library, subscriptions, updated_at: new Date().toISOString(),
+    user_id: cloud.user.id, library, subscriptions, ost: ostRecords, updated_at: new Date().toISOString(),
   });
   if (error) {
     setCloudStatus('error');
@@ -57,20 +58,22 @@ async function pullRecords() {
   setCloudStatus('saving');
   try {
     const { data, error } = await cloud.client.from('user_records')
-      .select('library, subscriptions').eq('user_id', cloud.user.id).maybeSingle();
+      .select('library, subscriptions, ost').eq('user_id', cloud.user.id).maybeSingle();
     if (error) {
       setCloudStatus('error');
       return;
     }
     const remoteLibrary = data?.library ?? {};
     const remoteSubscriptions = data?.subscriptions ?? [];
+    const remoteOst = data?.ost ?? {};
     // 이 브라우저에서 처음 맞추는 계정이거나 못 올린 기록이 있으면 합치고, 아니면 클라우드 기록을 그대로 쓴다
     const merge = !data || readFlag(CLOUD_USER_KEY) !== cloud.user.id || readFlag(CLOUD_DIRTY_KEY) === '1';
     library = mergeLibrary(merge ? library : {}, remoteLibrary);
     subscriptions = mergeSubscriptions(merge ? subscriptions : [], remoteSubscriptions, isValidSubscription);
+    ostRecords = mergeOst(merge ? ostRecords : {}, remoteOst, cleanOst);
     writeLocalRecords();
     writeFlag(CLOUD_USER_KEY, cloud.user.id);
-    if (!data || !sameRecords(library, remoteLibrary) || !sameRecords(subscriptions, remoteSubscriptions)) {
+    if (!data || !sameRecords(library, remoteLibrary) || !sameRecords(subscriptions, remoteSubscriptions) || !sameRecords(ostRecords, remoteOst)) {
       await pushRecords();
     } else {
       writeFlag(CLOUD_DIRTY_KEY, null);
@@ -91,6 +94,7 @@ async function signOutCloud() {
   cloud.user = null;
   library = {};
   subscriptions = [];
+  ostRecords = {};
   writeLocalRecords();
   writeFlag(CLOUD_DIRTY_KEY, null);
   writeFlag(CLOUD_USER_KEY, null);
@@ -114,7 +118,7 @@ function renderCloud() {
   cloudEl('cloud-message').textContent = !available
     ? '클라우드 저장을 준비하고 있어요. 지금은 기록이 이 브라우저에만 저장돼요.'
     : signedIn
-      ? '보관함·감상 기록·회차·구독 정보가 계정에 저장되고, 로그인한 기기 어디서나 같은 기록을 볼 수 있어요.'
+      ? '보관함·감상 기록·회차·OST·구독 정보가 계정에 저장되고, 로그인한 기기 어디서나 같은 기록을 볼 수 있어요.'
       : '로그인하면 기록이 계정에 저장돼서 휴대폰과 컴퓨터에서 같은 기록을 볼 수 있어요. 지금까지 이 브라우저에 남긴 기록도 함께 옮겨요.';
 
   if (signedIn) {
