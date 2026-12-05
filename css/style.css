@@ -1040,3 +1040,5 @@ a {
 .ost-form .button-secondary { justify-self: start; }
 #archive-ost { margin-top: 4px; }
 .ost-actions .text-button:disabled { color: var(--color-gray); text-decoration: none; cursor: default; }
+.ost-original { display: block; margin-top: 2px; font-size: 13px; font-weight: 400; color: var(--color-gray); }
+.original-title { margin-top: 4px; font-size: 15px; color: var(--color-gray); }

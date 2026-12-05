@@ -69,3 +69,22 @@ assert.strictEqual(run(`hasTrack('w1', { title: ' 만약에 ', artist: '태연' 
 assert.strictEqual(run(`hasTrack('w1', { title: '만약에', artist: '다른 가수' })`), false);
 
 console.log('official ost tests passed');
+
+// 원제: 외국 곡은 원제로 유튜브를 찾고, 담을 때 원제도 함께 옮긴다
+const foreign = { title: '전전전세', original: '前前前世', artist: 'RADWIMPS' };
+context.foreign = foreign;
+assert.strictEqual(decodeURIComponent(run(`youtubeSearchUrl(foreign, '너의 이름은.')`).split('=')[1]), '前前前世 RADWIMPS');
+assert.strictEqual(run(`addTrack('w2', foreign.title, foreign.artist, foreign.original)`), null);
+assert.strictEqual(run(`ostRecords.w2[0].original`), '前前前世');
+assert.strictEqual(run(`'original' in ostRecords.w1[0]`), false, '원제가 없으면 칸을 만들지 않는다');
+
+// 탐색 검색: 원제·공식 OST 곡·가수로도 작품을 찾는다
+vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'js/search.js'), 'utf8'), catalog);
+const find = (q) => JSON.parse(vm.runInContext(`JSON.stringify(filterWorks(works, ${JSON.stringify(q)}, {}).map((w) => w.title))`, catalog));
+assert.ok(find('前前前世').includes('너의 이름은.'));
+assert.ok(find('radwimps').includes('너의 이름은.'));
+assert.ok(find('君の名は').includes('너의 이름은.'));
+assert.ok(find('interstellar').includes('인터스텔라'));
+assert.ok(find('태연').includes('쾌도 홍길동'));
+assert.ok(find('만약에').includes('쾌도 홍길동'));
+console.log('original title tests passed');

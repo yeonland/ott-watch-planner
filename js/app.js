@@ -201,6 +201,7 @@ function renderDetail(id) {
       <div class="detail-info">
         ${entry ? `<span class="archive-badge status-${entry.status}">보관됨 · ${STATUS_LABELS[entry.status]}</span>` : ''}
         <h1 class="page-title" tabindex="-1">${work.title}</h1>
+        ${work.originalTitle ? `<p class="original-title" lang="${foreignLang(work.originalTitle)}">${esc(work.originalTitle)}</p>` : ''}
         <p class="poster-meta">${work.year ?? '연도 미상'} · ${COUNTRY_LABELS[work.country]} · ${TYPE_LABELS[work.type]}</p>
         <div class="detail-actions">
           <!-- 토글 버튼: 읽어 주는 이름은 고정하고 눌림 여부는 aria-pressed로 알린다 -->
@@ -252,12 +253,15 @@ function renderDetail(id) {
   });
 }
 
+// 원제의 언어: 가나·한자가 있으면 일본어, 아니면 영어 (읽어 주는 프로그램이 제대로 발음하도록)
+const foreignLang = (text) => (/[\u3040-\u30ff\u4e00-\u9fff]/.test(text) ? 'ja' : 'en');
+
 // OST: 곡 정보만 남기고, 듣기는 유튜브 검색으로 연결한다 (사용자가 적은 글자라 esc로 넣는다)
 function ostTrackItem(track, work, { showWork = false, official = null } = {}) {
   return `
     <li class="ost-item">
       <div class="ost-info">
-        <p class="ost-title">${esc(track.title)}</p>
+        <p class="ost-title">${esc(track.title)}${track.original ? ` <span class="ost-original" lang="${foreignLang(track.original)}">${esc(track.original)}</span>` : ''}</p>
         <p class="poster-meta">${[track.artist && esc(track.artist), showWork && `<a class="ost-work" href="#/work/${work.id}">${esc(work.title)}</a>`].filter(Boolean).join(' · ') || '가수 미입력'}</p>
       </div>
       <div class="ost-actions">
@@ -523,7 +527,7 @@ document.addEventListener('click', (event) => {
   if (action === 'episode-next') setEpisode(id, (library[id]?.episode || 0) + 1);
   if (action === 'keep-official-ost') {
     const track = officialOst(findWork(id))[Number(button.dataset.index)];
-    if (track) addTrack(id, track.title, track.artist);
+    if (track) addTrack(id, track.title, track.artist, track.original);
     renderCurrent();
     document.querySelector(`[data-action="keep-official-ost"][data-id="${id}"][data-index="${button.dataset.index}"]`)?.focus();
     return;
