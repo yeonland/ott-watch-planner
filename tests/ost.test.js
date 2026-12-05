@@ -52,3 +52,20 @@ assert.deepStrictEqual(merged.a.map((t) => t.title), ['클라우드', '둘']);
 assert.deepStrictEqual(Object.keys(merged).sort(), ['a', 'b']);
 
 console.log('ost tests passed');
+
+// 공식 OST: 모든 작품 제목이 실제 카탈로그(연표 포함)에 있고, 곡마다 제목·가수가 있다
+const catalog = vm.createContext({});
+for (const file of ['js/data.js', 'js/timeline-data.js', 'js/timeline-merge.js', 'js/ost-data.js']) {
+  vm.runInContext(fs.readFileSync(path.join(__dirname, '..', file), 'utf8'), catalog);
+}
+const missing = JSON.parse(vm.runInContext('JSON.stringify(Object.keys(OFFICIAL_OST).filter((t) => !works.some((w) => w.title === t)))', catalog));
+assert.deepStrictEqual(missing, [], '공식 OST 작품 제목이 카탈로그에 있어야 한다');
+assert.ok(vm.runInContext("Object.values(OFFICIAL_OST).flat().every((t) => t.title && t.artist && t.title.length <= 80 && t.artist.length <= 80)", catalog));
+assert.strictEqual(vm.runInContext("officialOst(works.find((w) => w.title === '쾌도 홍길동'))[0].artist", catalog), '태연');
+
+// 담기: 공식 곡을 내 OST에 넣으면 담은 것으로 보인다
+run(`addTrack('w1', '만약에', '태연')`);
+assert.strictEqual(run(`hasTrack('w1', { title: ' 만약에 ', artist: '태연' })`), true);
+assert.strictEqual(run(`hasTrack('w1', { title: '만약에', artist: '다른 가수' })`), false);
+
+console.log('official ost tests passed');

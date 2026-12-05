@@ -41,6 +41,12 @@ function saveOst() {
   if (typeof onRecordsSaved === 'function') onRecordsSaved();
 }
 
+// 이미 내 OST에 있는 곡인지 (제목·가수, 대소문자·공백 무시)
+function hasTrack(workId, { title, artist = '' }) {
+  const norm = (text) => String(text ?? '').trim().replace(/\s+/g, ' ').toLowerCase();
+  return (ostRecords[workId] ?? []).some((t) => norm(t.title) === norm(title) && norm(t.artist) === norm(artist));
+}
+
 // 곡 추가: 성공하면 null, 아니면 화면에 보여줄 이유
 function addTrack(workId, title, artist = '') {
   const cleanTitle = String(title ?? '').trim().replace(/\s+/g, ' ');
@@ -49,8 +55,7 @@ function addTrack(workId, title, artist = '') {
   if (cleanTitle.length > OST_MAX_LENGTH || cleanArtist.length > OST_MAX_LENGTH) return `제목과 가수는 ${OST_MAX_LENGTH}자까지 적을 수 있어요.`;
   const tracks = ostRecords[workId] ?? [];
   if (tracks.length >= OST_MAX_PER_WORK) return `한 작품에 ${OST_MAX_PER_WORK}곡까지 남길 수 있어요.`;
-  const same = (a, b) => a.toLowerCase() === b.toLowerCase();
-  if (tracks.some((t) => same(t.title, cleanTitle) && same(t.artist, cleanArtist))) return '이미 남긴 곡이에요.';
+  if (hasTrack(workId, { title: cleanTitle, artist: cleanArtist })) return '이미 남긴 곡이에요.';
   const id = `t${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
   ostRecords[workId] = [...tracks, { id, title: cleanTitle, artist: cleanArtist, addedAt: today() }];
   saveOst();

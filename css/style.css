@@ -1039,3 +1039,4 @@ a {
 }
 .ost-form .button-secondary { justify-self: start; }
 #archive-ost { margin-top: 4px; }
+.ost-actions .text-button:disabled { color: var(--color-gray); text-decoration: none; cursor: default; }

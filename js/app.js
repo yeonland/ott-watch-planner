@@ -253,7 +253,7 @@ function renderDetail(id) {
 }
 
 // OST: 곡 정보만 남기고, 듣기는 유튜브 검색으로 연결한다 (사용자가 적은 글자라 esc로 넣는다)
-function ostTrackItem(track, work, { showWork = false } = {}) {
+function ostTrackItem(track, work, { showWork = false, official = null } = {}) {
   return `
     <li class="ost-item">
       <div class="ost-info">
@@ -263,17 +263,27 @@ function ostTrackItem(track, work, { showWork = false } = {}) {
       <div class="ost-actions">
         <a class="ost-play" href="${youtubeSearchUrl(track, work.title)}" target="_blank" rel="noopener noreferrer"
           aria-label="${esc(track.title)} 유튜브에서 찾기 (새 창)"><i class="fab fa-youtube" aria-hidden="true"></i> 유튜브</a>
-        <button type="button" class="text-button" data-action="remove-ost-track" data-id="${work.id}" data-track="${track.id}"
-          aria-label="${esc(track.title)} 지우기">지우기</button>
+        ${official === null
+          ? `<button type="button" class="text-button" data-action="remove-ost-track" data-id="${work.id}" data-track="${track.id}"
+          aria-label="${esc(track.title)} 지우기">지우기</button>`
+          : `<button type="button" class="text-button" data-action="keep-official-ost" data-id="${work.id}" data-index="${official}"
+          aria-label="${esc(track.title)} 내 OST에 담기"${hasTrack(work.id, track) ? ' disabled' : ''}>${hasTrack(work.id, track) ? '담음' : '내 OST에 담기'}</button>`}
       </div>
     </li>`;
 }
 
 function ostSection(work) {
   const tracks = ostRecords[work.id] ?? [];
+  const official = officialOst(work);
   return `
+    ${official.length ? `
+    <section class="detail-section" aria-labelledby="official-ost-${work.id}">
+      <h2 class="section-title" id="official-ost-${work.id}">공식 OST</h2>
+      <ul class="ost-list">${official.map((track, index) => ostTrackItem(track, work, { official: index })).join('')}</ul>
+      <p class="stats-note">대표곡만 SCENE SIDE가 직접 정리했어요. 듣기는 유튜브 검색으로 연결돼요.</p>
+    </section>` : ''}
     <section class="detail-section" aria-labelledby="ost-title-${work.id}">
-      <h2 class="section-title" id="ost-title-${work.id}">기억에 남는 OST</h2>
+      <h2 class="section-title" id="ost-title-${work.id}">${official.length ? '내 OST' : '기억에 남는 OST'}</h2>
       ${tracks.length ? `<ul class="ost-list">${tracks.map((track) => ostTrackItem(track, work)).join('')}</ul>` : ''}
       <form class="ost-form" data-ost-form="${work.id}" novalidate>
         <label class="filter-field">곡 제목
@@ -511,6 +521,13 @@ document.addEventListener('click', (event) => {
   if (action === 'remove-ott') removeSubscription(id);
   if (action === 'seen') toggleSeen(id);
   if (action === 'episode-next') setEpisode(id, (library[id]?.episode || 0) + 1);
+  if (action === 'keep-official-ost') {
+    const track = officialOst(findWork(id))[Number(button.dataset.index)];
+    if (track) addTrack(id, track.title, track.artist);
+    renderCurrent();
+    document.querySelector(`[data-action="keep-official-ost"][data-id="${id}"][data-index="${button.dataset.index}"]`)?.focus();
+    return;
+  }
   if (action === 'remove-ost-track') {
     removeTrack(id, button.dataset.track);
     renderCurrent();
