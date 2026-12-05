@@ -80,7 +80,73 @@ function renderHome() {
     </div>`;
   fillPosters(pick);
 
+  renderContinue();
   renderCollection();
+}
+
+// ---------- 회차: 마지막으로 본 화와 날짜 ----------
+const STALE_DAYS = 30; // 이만큼 안 보면 '멈춤'으로 알려 준다
+
+function formatMonthDay(dateText) {
+  const [, month, day] = dateText.split('-').map(Number);
+  return `${month}월 ${day}일`;
+}
+
+function relativeDay(dateText) {
+  const days = daysBetween(dateText, today());
+  if (days <= 0) return '오늘';
+  if (days === 1) return '어제';
+  return `${days}일 전`;
+}
+
+// '12화까지 · 12월 2일' (+ 오래 쉬었으면 '34일째 멈춤')
+function progressText(entry) {
+  const lastAt = entry.episodeAt || entry.savedAt;
+  const days = daysBetween(lastAt, today());
+  return [entry.episode ? `${entry.episode}화까지` : '시청 중', entry.episodeAt && formatMonthDay(entry.episodeAt),
+    days >= STALE_DAYS && `${days}일째 멈춤`].filter(Boolean).join(' · ');
+}
+
+const isStale = (entry) => daysBetween(entry.episodeAt || entry.savedAt, today()) >= STALE_DAYS;
+
+// 회차가 있는 작품(드라마·시리즈)만 회차를 적는다. 영화는 감상 완료 날짜만 둔다
+const hasEpisodes = (work) => work.media === 'tv';
+
+function renderContinue() {
+  const items = continueWatching(works);
+  document.getElementById('continue-section').hidden = items.length === 0;
+  const list = document.getElementById('continue-list');
+  list.innerHTML = items.map(({ id, entry }) => {
+    const work = findWork(id);
+    return `
+    <li class="poster-item">
+      <a class="poster-card" href="#/work/${work.id}">
+        <div class="poster" data-poster="${work.id}"><span class="poster-fallback">${work.title}</span></div>
+        <h3 class="poster-title">${work.title}</h3>
+        <p class="poster-meta progress-meta${isStale(entry) ? ' is-stale' : ''}">${progressText(entry)}</p>
+      </a>
+    </li>`;
+  }).join('');
+  fillPosters(list);
+}
+
+function episodeForm(work, entry) {
+  if (!hasEpisodes(work) || entry?.status === 'watched') return '';
+  const id = work.id;
+  return `
+        <form class="episode-form" data-episode-form="${id}" novalidate>
+          <label class="episode-label" for="episode-${id}">몇 화까지 봤어요?</label>
+          <div class="episode-row">
+            <input id="episode-${id}" class="episode-input" type="number" inputmode="numeric" min="1" max="${MAX_EPISODE}" step="1"
+              value="${entry?.episode ?? ''}" placeholder="예: 12">
+            <span class="episode-unit">화</span>
+            <button type="submit" class="button-secondary">저장</button>
+            <button type="button" class="button-primary" data-action="episode-next" data-id="${id}">+1화</button>
+          </div>
+          <p class="stats-note" id="episode-note-${id}" role="status">${entry?.episodeAt
+            ? `마지막으로 본 날 ${formatMonthDay(entry.episodeAt)} (${relativeDay(entry.episodeAt)})`
+            : '숫자를 적으면 오늘 날짜로 기록되고 시청 중으로 보관돼요.'}</p>
+        </form>`;
 }
 
 // 기획전: 화살표로 하나씩 넘긴다 (끝에서 넘기면 처음으로)
@@ -133,8 +199,9 @@ function renderDetail(id) {
     <div class="detail-hero">
       <div class="poster" data-poster="${id}"><span class="poster-fallback">${work.title}</span></div>
       <div class="detail-info">
-        ${entry ? `<span class="archive-badge">보관됨 · ${STATUS_LABELS[entry.status]}</span>` : ''}
+        ${entry ? `<span class="archive-badge status-${entry.status}">보관됨 · ${STATUS_LABELS[entry.status]}</span>` : ''}
         <h1 class="page-title" tabindex="-1">${work.title}</h1>
+        ${work.originalTitle ? `<p class="original-title" lang="${foreignLang(work.originalTitle)}">${esc(work.originalTitle)}</p>` : ''}
         <p class="poster-meta">${work.year ?? '연도 미상'} · ${COUNTRY_LABELS[work.country]} · ${TYPE_LABELS[work.type]}</p>
         <div class="detail-actions">
           <!-- 토글 버튼: 읽어 주는 이름은 고정하고 눌림 여부는 aria-pressed로 알린다 -->
@@ -148,6 +215,7 @@ function renderDetail(id) {
             <button type="button" class="status-button" data-action="status" data-status="${status}" data-id="${id}"
               aria-pressed="${entry?.status === status}">${STATUS_LABELS[status]}</button>`).join('')}
         </div>
+        ${episodeForm(work, entry)}
         ${entry?.status === 'watched' ? `
           <div class="rating-group" role="group" aria-label="별점">
             ${[1, 2, 3, 4, 5].map((score) => `
@@ -168,6 +236,7 @@ function renderDetail(id) {
       <p class="detail-text"></p>
     </section>
     ${watchSection(work)}
+    ${ostSection(work)}
     <section class="detail-section">
       <h2 class="section-title">태그</h2>
       <ul class="topic-list">
@@ -184,6 +253,55 @@ function renderDetail(id) {
   });
 }
 
+// 원제의 언어: 가나·한자가 있으면 일본어, 아니면 영어 (읽어 주는 프로그램이 제대로 발음하도록)
+const foreignLang = (text) => (/[\u3040-\u30ff\u4e00-\u9fff]/.test(text) ? 'ja' : 'en');
+
+// OST: 곡 정보만 남기고, 듣기는 유튜브 검색으로 연결한다 (사용자가 적은 글자라 esc로 넣는다)
+function ostTrackItem(track, work, { showWork = false, official = null } = {}) {
+  return `
+    <li class="ost-item">
+      <div class="ost-info">
+        <p class="ost-title">${esc(track.title)}${track.original ? ` <span class="ost-original" lang="${foreignLang(track.original)}">${esc(track.original)}</span>` : ''}</p>
+        <p class="poster-meta">${[track.artist && esc(track.artist), showWork && `<a class="ost-work" href="#/work/${work.id}">${esc(work.title)}</a>`].filter(Boolean).join(' · ') || '가수 미입력'}</p>
+      </div>
+      <div class="ost-actions">
+        <a class="ost-play" href="${youtubeSearchUrl(track, work.title)}" target="_blank" rel="noopener noreferrer"
+          aria-label="${esc(track.title)} 유튜브에서 찾기 (새 창)"><i class="fab fa-youtube" aria-hidden="true"></i> 유튜브</a>
+        ${official === null
+          ? `<button type="button" class="text-button" data-action="remove-ost-track" data-id="${work.id}" data-track="${track.id}"
+          aria-label="${esc(track.title)} 지우기">지우기</button>`
+          : `<button type="button" class="text-button" data-action="keep-official-ost" data-id="${work.id}" data-index="${official}"
+          aria-label="${esc(track.title)} 내 OST에 담기"${hasTrack(work.id, track) ? ' disabled' : ''}>${hasTrack(work.id, track) ? '담음' : '내 OST에 담기'}</button>`}
+      </div>
+    </li>`;
+}
+
+function ostSection(work) {
+  const tracks = ostRecords[work.id] ?? [];
+  const official = officialOst(work);
+  return `
+    ${official.length ? `
+    <section class="detail-section" aria-labelledby="official-ost-${work.id}">
+      <h2 class="section-title" id="official-ost-${work.id}">공식 OST</h2>
+      <ul class="ost-list">${official.map((track, index) => ostTrackItem(track, work, { official: index })).join('')}</ul>
+      <p class="stats-note">대표곡만 SCENE SIDE가 직접 정리했어요. 듣기는 유튜브 검색으로 연결돼요.</p>
+    </section>` : ''}
+    <section class="detail-section" aria-labelledby="ost-title-${work.id}">
+      <h2 class="section-title" id="ost-title-${work.id}">${official.length ? '내 OST' : '기억에 남는 OST'}</h2>
+      ${tracks.length ? `<ul class="ost-list">${tracks.map((track) => ostTrackItem(track, work)).join('')}</ul>` : ''}
+      <form class="ost-form" data-ost-form="${work.id}" novalidate>
+        <label class="filter-field">곡 제목
+          <input name="title" type="text" maxlength="${OST_MAX_LENGTH}" autocomplete="off" placeholder="예: 나 항상 그대를" required>
+        </label>
+        <label class="filter-field">가수 (선택)
+          <input name="artist" type="text" maxlength="${OST_MAX_LENGTH}" autocomplete="off" placeholder="예: 이선희">
+        </label>
+        <button type="submit" class="button-secondary">곡 추가</button>
+        <p class="stats-note" id="ost-note-${work.id}" role="status">곡 정보만 기록해요. 듣기는 유튜브 검색으로 연결돼요.</p>
+      </form>
+    </section>`;
+}
+
 // 보관함 전용 카드: 포스터를 필름 한 컷처럼 감싼다 (탐색 결과에는 쓰지 않는다)
 function filmFrame(work, entry, frameNumber) {
   return `
@@ -196,7 +314,8 @@ function filmFrame(work, entry, frameNumber) {
         <h3 class="poster-title">${work.title}</h3>
         <p class="poster-meta">${work.year ?? '연도 미상'} · ${COUNTRY_LABELS[work.country]} · ${TYPE_LABELS[work.type]}</p>
       </a>
-      <span class="archive-badge">${STATUS_LABELS[entry.status]}</span>
+      <span class="archive-badge status-${entry.status}">${STATUS_LABELS[entry.status]}</span>
+      ${entry.status === 'watching' ? `<p class="frame-progress${isStale(entry) ? ' is-stale' : ''}">${progressText(entry)}</p>` : ''}
       <div class="archive-actions">
         <label class="visually-hidden" for="status-${work.id}">${work.title} 감상 상태</label>
         <select id="status-${work.id}" class="status-select" data-status-for="${work.id}">
@@ -214,7 +333,8 @@ function renderArchive() {
     .reverse()
     .filter(([id, entry]) => findWork(id) && STATUSES.includes(entry.status))
     .sort(([, a], [, b]) => b.savedAt.localeCompare(a.savedAt));
-  const counts = { all: entries.length, want: 0, watching: 0, watched: 0 };
+  const tracks = allTracks(works);
+  const counts = { all: entries.length, want: 0, watching: 0, watched: 0, ost: tracks.length };
   entries.forEach(([, entry]) => { counts[entry.status] += 1; });
 
   document.querySelectorAll('[data-archive-filter]').forEach((tab) => {
@@ -225,13 +345,19 @@ function renderArchive() {
 
   // 프레임 번호는 보관한 순서(가장 먼저 보관한 작품이 001)라 분류 탭을 바꿔도 같은 번호가 유지된다
   const frameNumbers = new Map(entries.map(([id], index) => [id, String(entries.length - index).padStart(3, '0')]));
-  const visible = entries.filter(([, entry]) => state.archiveFilter === 'all' || entry.status === state.archiveFilter);
+  const showOst = state.archiveFilter === 'ost';
+  const visible = showOst ? [] : entries.filter(([, entry]) => state.archiveFilter === 'all' || entry.status === state.archiveFilter);
   const list = document.getElementById('archive-list');
   list.innerHTML = visible.map(([id, entry]) => filmFrame(findWork(id), entry, frameNumbers.get(id))).join('');
   fillPosters(list);
 
-  document.getElementById('archive-empty').hidden = entries.length > 0;
-  document.getElementById('archive-filter-empty').hidden = entries.length === 0 || visible.length > 0;
+  const ostList = document.getElementById('archive-ost');
+  ostList.hidden = !showOst || tracks.length === 0;
+  ostList.innerHTML = showOst ? tracks.map(({ workId, track }) => ostTrackItem(track, findWork(workId), { showWork: true })).join('') : '';
+  document.getElementById('archive-ost-empty').hidden = !showOst || tracks.length > 0;
+
+  document.getElementById('archive-empty').hidden = showOst || entries.length > 0;
+  document.getElementById('archive-filter-empty').hidden = showOst || entries.length === 0 || visible.length > 0;
 }
 
 const formatWon = (value) => `${value.toLocaleString('ko-KR')}원`;
@@ -398,6 +524,21 @@ document.addEventListener('click', (event) => {
   if (action === 'rating') setRating(id, Number(rating));
   if (action === 'remove-ott') removeSubscription(id);
   if (action === 'seen') toggleSeen(id);
+  if (action === 'episode-next') setEpisode(id, (library[id]?.episode || 0) + 1);
+  if (action === 'keep-official-ost') {
+    const track = officialOst(findWork(id))[Number(button.dataset.index)];
+    if (track) addTrack(id, track.title, track.artist, track.original);
+    renderCurrent();
+    document.querySelector(`[data-action="keep-official-ost"][data-id="${id}"][data-index="${button.dataset.index}"]`)?.focus();
+    return;
+  }
+  if (action === 'remove-ost-track') {
+    removeTrack(id, button.dataset.track);
+    renderCurrent();
+    // 지운 곡의 버튼은 없어졌으니 같은 작품의 OST 입력칸(보관함이면 화면 제목)으로 포커스를 옮긴다
+    (document.querySelector(`[data-ost-form="${id}"] input`) || document.querySelector('[data-view]:not([hidden]) h1'))?.focus();
+    return;
+  }
   renderCurrent();
   // 다시 그리면 포커스가 사라지므로 같은 버튼(없으면 화면 제목)으로 되돌린다
   const sameButton = `[data-action="${action}"][data-id="${id}"]${status ? `[data-status="${status}"]` : ''}${rating ? `[data-rating="${rating}"]` : ''}`;
@@ -411,6 +552,37 @@ document.addEventListener('change', (event) => {
   setStatus(id, event.target.value);
   renderArchive();
   document.getElementById(`status-${id}`)?.focus();
+});
+
+// OST 곡 추가
+document.addEventListener('submit', (event) => {
+  const id = event.target.dataset?.ostForm;
+  if (!id) return;
+  event.preventDefault();
+  const form = event.target;
+  const problem = addTrack(id, form.elements.title.value, form.elements.artist.value);
+  if (problem) {
+    document.getElementById(`ost-note-${id}`).textContent = problem;
+    form.elements.title.focus();
+    return;
+  }
+  renderDetail(id);
+  document.getElementById(`ost-note-${id}`).textContent = '곡을 남겼어요. 보관함의 OST 탭에서도 모아 볼 수 있어요.';
+  document.querySelector(`[data-ost-form="${id}"] input[name="title"]`)?.focus();
+});
+
+// 회차 저장: 빈 값이면 회차 기록만 지우고, 잘못된 숫자면 저장하지 않고 알려 준다
+document.addEventListener('submit', (event) => {
+  const id = event.target.dataset?.episodeForm;
+  if (!id) return;
+  event.preventDefault();
+  const raw = document.getElementById(`episode-${id}`).value.trim();
+  if (!setEpisode(id, raw === '' ? null : Number(raw))) {
+    document.getElementById(`episode-note-${id}`).textContent = `1~${MAX_EPISODE.toLocaleString('ko-KR')} 사이의 정수로 적어 주세요.`;
+    return;
+  }
+  renderDetail(id);
+  document.getElementById(`episode-${id}`)?.focus();
 });
 
 document.getElementById('collection-prev').addEventListener('click', () => moveCollection(-1));
@@ -471,6 +643,7 @@ document.getElementById('clear-cancel').addEventListener('click', () => {
 });
 document.getElementById('clear-yes').addEventListener('click', () => {
   clearLibrary();
+  clearOst();
   renderMy();
   document.getElementById('clear-done').hidden = false;
   document.getElementById('clear-library').focus();

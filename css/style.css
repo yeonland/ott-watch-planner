@@ -5,6 +5,10 @@
     --color-accent: #F2C94C;   /* Spotlight Yellow: 브랜드 포인트·선택 상태 (위에 올리는 글자는 검정) */
     --color-gray: #858585;     /* Film Gray: 보조 정보 글자·경계선 (배경 대비 약 4.8:1) */
     --color-archive: #A63D40;  /* Velvet Red: 보관함 전용, 글자색 금지 (위에 올리는 글자는 아이보리) */
+    /* 감상 상태 색: 보고 싶어요=노랑, 시청 중=초록, 감상 완료=Velvet Red (위에 올리는 글자는 검정·검정·아이보리) */
+    --color-want: var(--color-accent);
+    --color-watching: #6FCF97; /* Signal Green: 시청 중 전용 (검정 글자 대비 약 10:1) */
+    --color-watched: var(--color-archive);
     --color-surface: rgba(245, 240, 230, 0.06);  /* 카드·패널: 아이보리 투명도로 톤 조절 */
     --border-radius: 12px;
     /* 글꼴 (조합 4-B): 크게 쓰는 제목만 학교안심엣지, 작품 제목과 본문은 에이투지체 */
@@ -45,6 +49,11 @@ a {
 :focus-visible {
     outline: 2px solid var(--color-ivory);
     outline-offset: 2px;
+}
+
+/* hidden 속성은 display를 지정한 클래스보다 항상 우선한다 (숨긴 패널·확인 창이 보이지 않도록) */
+[hidden] {
+    display: none !important;
 }
 
 .visually-hidden {
@@ -305,12 +314,14 @@ a {
 
 .filter-grid {
     display: grid;
-    grid-template-columns: repeat(2, 1fr);
+    /* minmax(0, 1fr): 숫자 입력칸의 기본 너비 때문에 칸이 화면 밖으로 넘치지 않게 한다 */
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 12px;
     padding: 0 15px 15px;
 }
 
 .filter-field {
+    min-width: 0;
     display: flex;
     flex-direction: column;
     gap: 6px;
@@ -546,10 +557,26 @@ a {
     cursor: pointer;
 }
 
-/* 감상 상태도 보관 기록이라 Velvet Red로 표시 */
+/* 감상 상태는 상태마다 색을 나눈다: 보고 싶어요 노랑 · 시청 중 초록 · 감상 완료 Velvet Red */
 .status-button[aria-pressed="true"] {
-    background-color: var(--color-archive);
-    border-color: var(--color-archive);
+    background-color: var(--color-watched);
+    border-color: var(--color-watched);
+}
+
+.status-button[data-status="want"][aria-pressed="true"],
+.archive-tab[data-archive-filter="want"][aria-pressed="true"],
+.archive-badge.status-want {
+    background-color: var(--color-want);
+    border-color: var(--color-want);
+    color: var(--color-bg);
+}
+
+.status-button[data-status="watching"][aria-pressed="true"],
+.archive-tab[data-archive-filter="watching"][aria-pressed="true"],
+.archive-badge.status-watching {
+    background-color: var(--color-watching);
+    border-color: var(--color-watching);
+    color: var(--color-bg);
 }
 
 .detail-section {
@@ -578,7 +605,7 @@ a {
 
 .archive-badge {
     display: inline-block;
-    margin-top: 8px;
+    margin-top: 10px;
     padding: 3px 8px;
     border-radius: 4px;
     font-size: 12px;
@@ -673,7 +700,9 @@ a {
 .archive-actions {
     display: flex;
     flex-wrap: wrap;
-    gap: 4px 12px;
+    align-items: center;
+    gap: 8px 14px;
+    margin-top: 12px;
 }
 
 .status-select {
@@ -681,9 +710,14 @@ a {
     color: var(--color-ivory);
     border: 1px solid var(--color-gray);
     border-radius: 6px;
-    padding: 6px;
+    padding: 8px 10px;
     font-size: 13px;
 }
+
+/* 보관함 카드: 포스터·제목·상태·버튼 사이에 숨 쉴 여백을 둔다 */
+.film-frame .poster-title { margin-top: 12px; }
+#archive-list { gap: 36px 16px; }
+.archive-tabs { padding-bottom: 4px; margin-bottom: 28px; }
 
 .archive-actions .text-button {
     padding: 6px 0;
@@ -789,6 +823,9 @@ a {
 }
 
 .filter-field input {
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
     background-color: var(--color-bg);
     color: var(--color-ivory);
     border: 1px solid var(--color-gray);
@@ -797,9 +834,18 @@ a {
     font-size: 15px;
 }
 
+/* OTT 등록: 서비스·결제액·결제일을 한 줄씩 쌓고, 등록 버튼은 아래에 가로로 꽉 채운다 */
+#ott-form {
+    grid-template-columns: minmax(0, 1fr);
+}
+
 .ott-form-actions {
     display: flex;
     align-items: flex-end;
+}
+
+.ott-form-actions .button-primary {
+    width: 100%;
 }
 
 .ott-error {
@@ -946,3 +992,53 @@ a {
 .tl-detail-note { margin-top: 10px; }
 .tl-detail-note a { color: var(--color-accent); }
 @media (prefers-reduced-motion: no-preference) { .tl-chip, .tl-act { transition: background .15s, color .15s, border-color .15s; } }
+
+/* 11. 회차 기록: 마지막으로 본 화와 날짜 (회차별 기록은 두지 않는다) */
+.episode-form { margin-top: 16px; display: grid; gap: 8px; }
+.episode-label { font-size: 13px; color: var(--color-gray); }
+.episode-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.episode-input { width: 88px; padding: 9px 10px; border-radius: 8px; border: 1px solid var(--color-gray); background: var(--color-surface); color: var(--color-ivory); font: inherit; font-size: 16px; font-variant-numeric: tabular-nums; }
+.episode-input:focus-visible { border-color: var(--color-ivory); }
+.episode-unit { font-size: 14px; color: var(--color-gray); margin-right: 4px; }
+.frame-progress { margin-top: 8px; font-size: 12px; color: var(--color-ivory); font-variant-numeric: tabular-nums; }
+.frame-progress.is-stale, .progress-meta.is-stale { color: var(--color-accent); }
+.progress-meta { font-variant-numeric: tabular-nums; }
+
+/* 12. 클라우드 저장 */
+.cloud-panel { display: grid; gap: 12px; margin-top: 12px; justify-items: start; }
+.cloud-email { display: grid; gap: 6px; width: 100%; }
+.cloud-email-label { font-size: 13px; color: var(--color-gray); }
+.cloud-email-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.cloud-email-input { flex: 1 1 180px; min-width: 0; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--color-gray); background: var(--color-surface); color: var(--color-ivory); font: inherit; font-size: 16px; }
+.cloud-email-input:focus-visible { border-color: var(--color-ivory); }
+.cloud-account { font-weight: 600; display: flex; align-items: center; gap: 6px; word-break: break-all; }
+.cloud-account i { color: var(--color-accent); }
+
+/* 13. OST: 곡 정보 + 유튜브 검색 링크 (유튜브 빨강은 브랜드 아이콘에만, 버튼은 SCENE SIDE 색을 쓴다) */
+.ost-list { list-style: none; display: grid; gap: 10px; margin-bottom: 16px; }
+.ost-item {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px;
+    padding: 14px 16px; border-radius: 10px; background-color: var(--color-surface); border: 1px solid rgba(245, 240, 230, 0.12);
+}
+.ost-info { min-width: 0; flex: 1 1 180px; }
+.ost-title { font-weight: 700; font-size: 15px; overflow-wrap: anywhere; }
+.ost-info .poster-meta { overflow-wrap: anywhere; }
+.ost-work { color: var(--color-ivory); text-decoration: underline; text-underline-offset: 3px; }
+.ost-actions { display: flex; align-items: center; gap: 14px; }
+.ost-play {
+    display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 999px;
+    border: 1px solid var(--color-ivory); color: var(--color-ivory); font-size: 13px; font-weight: 600; text-decoration: none;
+}
+.ost-play .fa-youtube { color: #FF3B30; }
+.ost-play:hover { background-color: var(--color-ivory); color: var(--color-bg); }
+.ost-actions .text-button { font-size: 13px; padding: 6px 0; }
+.ost-form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.ost-form input {
+    width: 100%; min-width: 0; box-sizing: border-box; background-color: var(--color-bg); color: var(--color-ivory);
+    border: 1px solid var(--color-gray); border-radius: 8px; padding: 10px; font: inherit; font-size: 16px;
+}
+.ost-form .button-secondary { justify-self: start; }
+#archive-ost { margin-top: 4px; }
+.ost-actions .text-button:disabled { color: var(--color-gray); text-decoration: none; cursor: default; }
+.ost-original { display: block; margin-top: 2px; font-size: 13px; font-weight: 400; color: var(--color-gray); }
+.original-title { margin-top: 4px; font-size: 15px; color: var(--color-gray); }

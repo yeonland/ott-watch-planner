@@ -84,6 +84,37 @@ lib = load(blocked);
 lib.run('toggleSaved("work-003")');
 assert.strictEqual(lib.run('library["work-003"].status'), 'want', '저장이 막혀도 이번 방문 동안은 유지');
 
+// 회차: 마지막 지점만 기록하고, 적으면 시청 중이 된다
+const epLib = load(memoryStorage());
+assert.strictEqual(epLib.run('setEpisode("e1", 12)'), true);
+assert.strictEqual(epLib.run('library.e1.status'), 'watching', '회차를 적으면 시청 중으로 보관');
+assert.strictEqual(epLib.run('library.e1.episode'), 12);
+assert.strictEqual(epLib.run('library.e1.episodeAt'), todayText);
+for (const bad of ['-1', '2.5', '10000', '"12"']) {
+  assert.strictEqual(epLib.run(`setEpisode("e1", ${bad})`), false, `잘못된 회차 ${bad}`);
+}
+assert.strictEqual(epLib.run('library.e1.episode'), 12, '잘못된 값은 기록을 바꾸지 않는다');
+epLib.run('setStatus("e1", "watched")');
+assert.strictEqual(epLib.run('library.e1.episode'), 12, '감상 완료로 바꿔도 회차는 남는다');
+epLib.run('setEpisode("e1", 13)');
+assert.strictEqual(epLib.run('library.e1.status'), 'watching', '다시 회차를 적으면 시청 중');
+assert.strictEqual(epLib.run('setEpisode("e1", null)'), true);
+assert.strictEqual(epLib.run('library.e1.episode'), null, '빈 값은 회차 기록만 지운다');
+assert.strictEqual(epLib.run('library.e1.status'), 'watching');
+assert.strictEqual(epLib.run('daysBetween("2026-11-01", "2026-12-03")'), 32);
+
+// 이어서 볼 작품: 시청 중만, 최근에 본 순서, 카탈로그에 없는 작품 제외
+const contLib = load(memoryStorage({ 'scene-side-library': JSON.stringify({
+  old: { status: 'watching', savedAt: '2026-10-01', episode: 3, episodeAt: '2026-10-05' },
+  recent: { status: 'watching', savedAt: '2026-09-01', episode: 40, episodeAt: '2026-12-01' },
+  noEp: { status: 'watching', savedAt: '2026-11-20' },
+  done: { status: 'watched', savedAt: '2026-12-02', watchedAt: '2026-12-02' },
+  gone: { status: 'watching', savedAt: '2026-12-02' },
+}) }));
+contLib.context.cat = ['old', 'recent', 'noEp', 'done'].map((id) => ({ id }));
+assert.deepStrictEqual(contLib.run('continueWatching(cat).map((x) => x.id)'), ['recent', 'noEp', 'old']);
+assert.deepStrictEqual(contLib.run('continueWatching(cat, 1).map((x) => x.id)'), ['recent']);
+
 // 보관함 비우기
 lib = load(memoryStorage({ 'scene-side-library': '{"work-001":{"status":"want","savedAt":"2026-10-22"}}' }));
 lib.run('clearLibrary()');
