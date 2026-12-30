@@ -18,7 +18,7 @@ for (const topic of ['조선시대', '시간여행', '신화·전설', '일본 �
   assert.ok(titles(topic).length > 0, `주제 '${topic}' 결과 없음`);
 }
 // 여러 단어는 모두 만족해야 한다: 일본 작품 중 여름 소재만
-assert.deepStrictEqual(titles('일본 여름').sort(), ['기쿠지로의 여름', '시간을 달리는 소녀', '썸머 워즈', '이웃집 토토로'].sort());
+assert.deepStrictEqual(titles('일본 여름').sort(), ['기쿠지로의 여름', '시간을 달리는 소녀', '썸머 워즈', '이웃집 토토로', '추억은 방울방울', '마루 밑 아리에티', '추억의 마니', '날씨의 아이'].sort());
 // 제목 일부, 대소문자 무시
 assert.deepStrictEqual(titles('왕이 된'), ['광해, 왕이 된 남자']);
 assert.ok(titles('sf').includes('인터스텔라'));
