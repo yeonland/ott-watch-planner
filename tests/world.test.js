@@ -15,7 +15,7 @@ const run = (code) => JSON.parse(vm.runInContext(`JSON.stringify(${code})`, cont
 assert.deepStrictEqual(run('Object.keys(WORLD_TIMES).filter((title) => !works.some((work) => work.title === title))'), []);
 assert.ok(run('Object.values(WORLD_TIMES).every((t) => t.from <= t.to && t.when && WORLD_PLACES.some(([code]) => code === t.place))'));
 // 눈금: 해 → 위치 → 해가 되돌아온다
-for (const year of [-230, 180, 1392, 1586, 1600, 1813, 1945, 2013]) {
+for (const year of [-1290, -230, 180, 1392, 1586, 1600, 1813, 1945, 2013]) {
   assert.ok(Math.abs(run(`worldYear(worldX(${year}))`) - year) <= 1, String(year));
 }
 assert.ok(run('worldX(-9999)') === 0 && run('worldX(9999) === WORLD_WIDTH'));
@@ -23,8 +23,8 @@ assert.ok(run('worldX(-9999)') === 0 && run('worldX(9999) === WORLD_WIDTH'));
 assert.strictEqual(run('worldAt(1600).near[0].work.title'), '쇼군');
 assert.ok(run('koreaAt(1592).length') > 0);
 // 작품이 없는 해는 가장 가까운 작품을 알려 준다
-assert.strictEqual(run('worldAt(900).near.length'), 0);
-assert.strictEqual(run('worldAt(900).nearest.work.title'), '수리요타이');
+assert.strictEqual(run('worldAt(650).near.length'), 0);
+assert.strictEqual(run('worldAt(650).nearest.work.title'), '뮬란');
 // '그 밖' 줄의 작품은 실제 장소 이름이 있고, 현대가 배경인 모험물은 넣지 않는다
 assert.ok(run("Object.values(WORLD_TIMES).every((t) => (t.place === 'ETC') === Boolean(t.where))"));
 assert.ok(run("!WORLD_TIMES['쥬라기 공원'] && !WORLD_TIMES['어벤져스']"));

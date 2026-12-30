@@ -1082,11 +1082,11 @@ a {
 .world-year { min-width: 150px; text-align: center; font-family: var(--font-display); font-size: 30px; line-height: 1.2; }
 .world-range { width: 100%; height: 32px; accent-color: var(--color-accent); cursor: pointer; }
 .world-scroll { overflow-x: auto; margin: 8px 0 10px; border: 1px solid rgba(133, 133, 133, 0.5); border-radius: var(--border-radius); overscroll-behavior-x: contain; }
-.world-chart { position: relative; width: 1286px; }
+.world-chart { position: relative; width: calc(56px + var(--plot) + 20px); }
 .world-lane { display: flex; border-top: 1px solid rgba(133, 133, 133, 0.25); }
 .world-axis { height: 30px; border-top: 0; }
 .world-place { position: sticky; left: 0; z-index: 3; flex: 0 0 56px; display: flex; align-items: center; padding-left: 10px; background: var(--color-bg); border-right: 1px solid rgba(133, 133, 133, 0.5); font-size: 12px; font-weight: 700; }
-.world-plot { position: relative; flex: 0 0 1210px; cursor: pointer; }
+.world-plot { position: relative; flex: 0 0 var(--plot); cursor: pointer; }
 .world-axis .world-plot span { position: absolute; top: 8px; transform: translateX(-50%); font-size: 11px; color: var(--color-gray); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .world-item { position: absolute; z-index: 2; height: 30px; padding-top: 2px; font-size: 12px; line-height: 16px; color: var(--color-ivory); text-decoration: none; white-space: nowrap; }
 .world-item i { display: block; height: 6px; margin-top: 3px; border-radius: 3px; background: var(--color-gray); }

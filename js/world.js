@@ -1,7 +1,7 @@
 // ---------- 세계 연표: 나라별 줄에 작품을 놓고, 고른 해에 세계와 한국에서 벌어지던 이야기를 함께 보여 준다 ----------
 // 작품이 몰린 1500년 뒤는 넓게, 그 전은 좁게 그린다. [연도, 가로 위치(px)]
-const WORLD_SCALE = [[-250, 0], [200, 110], [1000, 210], [1500, 290], [1600, 410], [1700, 540], [1800, 680], [1900, 900], [2000, 1160], [2020, 1210]];
-const WORLD_TICKS = [-200, 200, 1000, 1500, 1600, 1700, 1800, 1850, 1900, 1950, 2000];
+const WORLD_SCALE = [[-1400, 0], [-250, 90], [200, 180], [1000, 300], [1500, 390], [1600, 510], [1700, 640], [1800, 780], [1900, 1000], [2000, 1420], [2020, 1470]];
+const WORLD_TICKS = [-1000, -200, 200, 1000, 1500, 1600, 1700, 1800, 1850, 1900, 1950, 2000];
 const WORLD_WIDTH = WORLD_SCALE.at(-1)[1];
 const WORLD_ROW = 34;
 const world = { year: 1600, drawn: false };
@@ -80,6 +80,7 @@ function drawWorldChart() {
       <a class="world-item" href="#/work/${item.work.id}" data-title="${esc(item.work.title)}" style="left:${item.left}px;top:${item.row * WORLD_ROW + 5}px" title="${placeName(item)} · ${esc(item.when)}"
         aria-label="${esc(item.work.title)}, ${placeName(item)}, ${esc(item.when)}">${esc(item.work.title)}<i style="width:${item.length}px;margin-left:${item.x - item.left}px"></i></a>`).join('')}</div></div>`;
   }).join('');
+  document.getElementById('world-chart').style.setProperty('--plot', `${WORLD_WIDTH}px`);
   document.getElementById('world-chart').innerHTML = `
     <div class="world-lane world-axis"><span class="world-place"></span><div class="world-plot">${WORLD_TICKS.map((year) => `<span style="left:${worldX(year)}px">${year < 0 ? `기원전 ${-year}` : year}</span>`).join('')}</div></div>
     ${lanes}<div class="world-cursor" id="world-cursor" aria-hidden="true"></div>`;
