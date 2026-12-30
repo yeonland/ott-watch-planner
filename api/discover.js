@@ -60,7 +60,7 @@ module.exports = async (req, res) => {
       return list.results
         .filter((item) => !(item.genre_ids ?? []).some((id) => SKIP_TV.includes(id)))
         .map((item) => toWork(item, english.get(item.id), media, country))
-        .filter((work) => work.title);
+        .filter((work) => work.year && /[가-힣a-z0-9]/i.test(work.title)); // 연도가 없거나 읽을 수 없는 제목은 대부분 작품이 아니다
     };
     const lists = [convert(movies, moviesEn, 'movie'), convert(shows, showsEn, 'tv')];
     const works = [];
