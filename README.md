@@ -343,7 +343,7 @@ ott-watch-planner/
 
 - **포스터 없이 빠르게 확인:** `index.html`을 브라우저로 엽니다. API 없이 제목 플레이스홀더로 동작합니다.
 - **포스터까지 확인:** [TMDB](https://www.themoviedb.org/settings/api)에서 "API 읽기 액세스 토큰"을 발급한 뒤, Vercel 프로젝트 환경 변수 `TMDB_API_KEY`에 넣고 배포하거나 `vercel dev`로 실행합니다(로컬은 `.env.local`에 `TMDB_API_KEY=...`).
-- **테스트:** `node tests/search.test.js`, `node tests/library.test.js`, `node tests/subscriptions.test.js`, `node tests/timeline.test.js`, `node tests/sync.test.js`, `node tests/ost.test.js`
+- **테스트:** `node tests/search.test.js`, `node tests/library.test.js`, `node tests/subscriptions.test.js`, `node tests/timeline.test.js`, `node tests/sync.test.js`, `node tests/ost.test.js`, `node tests/discover.test.js`
 
 로그인 없이도 모든 기능이 동작하며, 이때 기록은 현재 브라우저에만 저장됩니다.
 
