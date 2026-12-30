@@ -19,6 +19,9 @@ const worldX = (year) => onScale(year, 0, 1);
 const worldYear = (x) => Math.round(onScale(x, 1, 0));
 const yearText = (year) => (year < 0 ? `기원전 ${-year}년` : `${Math.max(1, year)}년`);
 
+// 화면에 적는 장소 이름: '그 밖' 줄의 작품은 실제 장소(로마, 이집트)
+const placeName = (item) => item.where ?? WORLD_PLACES.find(([code]) => code === item.place)[1];
+
 const worldItems = () => works.filter((work) => WORLD_TIMES[work.title])
   .map((work) => ({ work, ...WORLD_TIMES[work.title] }))
   .sort((a, b) => a.from - b.from || a.to - b.to);
@@ -74,14 +77,14 @@ function drawWorldChart() {
     const packed = packLane(items.filter((item) => item.place === place));
     const rows = Math.max(...packed.map((item) => item.row)) + 1;
     return `<div class="world-lane" style="height:${rows * WORLD_ROW + 10}px"><span class="world-place">${label}</span><div class="world-plot">${packed.map((item) => `
-      <a class="world-item" href="#/work/${item.work.id}" data-title="${esc(item.work.title)}" style="left:${item.left}px;top:${item.row * WORLD_ROW + 5}px" title="${esc(item.when)}"
-        aria-label="${esc(item.work.title)}, ${label}, ${esc(item.when)}">${esc(item.work.title)}<i style="width:${item.length}px;margin-left:${item.x - item.left}px"></i></a>`).join('')}</div></div>`;
+      <a class="world-item" href="#/work/${item.work.id}" data-title="${esc(item.work.title)}" style="left:${item.left}px;top:${item.row * WORLD_ROW + 5}px" title="${placeName(item)} · ${esc(item.when)}"
+        aria-label="${esc(item.work.title)}, ${placeName(item)}, ${esc(item.when)}">${esc(item.work.title)}<i style="width:${item.length}px;margin-left:${item.x - item.left}px"></i></a>`).join('')}</div></div>`;
   }).join('');
   document.getElementById('world-chart').innerHTML = `
     <div class="world-lane world-axis"><span class="world-place"></span><div class="world-plot">${WORLD_TICKS.map((year) => `<span style="left:${worldX(year)}px">${year < 0 ? `기원전 ${-year}` : year}</span>`).join('')}</div></div>
     ${lanes}<div class="world-cursor" id="world-cursor" aria-hidden="true"></div>`;
-  document.getElementById('world-all').innerHTML = items.map(({ work, place, when }) => `
-    <li><span>${esc(when)}</span><a href="#/work/${work.id}">${esc(work.title)}</a><span>${WORLD_PLACES.find(([code]) => code === place)[1]}</span></li>`).join('');
+  document.getElementById('world-all').innerHTML = items.map((item) => `
+    <li><span>${esc(item.when)}</span><a href="#/work/${item.work.id}">${esc(item.work.title)}</a><span>${placeName(item)}</span></li>`).join('');
   world.drawn = true;
 }
 
@@ -105,11 +108,10 @@ function renderWorld() {
   document.getElementById('world-cursor').style.setProperty('--x', `${x}px`);
 
   const { near, nearest } = worldAt(year);
-  const placeName = (place) => WORLD_PLACES.find(([code]) => code === place)[1];
   document.getElementById('world-near-title').textContent = `${yearText(year)} 무렵, 세계는`;
   document.getElementById('world-near-note').textContent = nearest ? `이 무렵 작품은 아직 없어서 가장 가까운 작품을 보여 드려요.` : '';
   const nearList = document.getElementById('world-near');
-  nearList.innerHTML = (nearest ? [nearest] : near).map((item) => worldCard(item.work, `${placeName(item.place)} · ${item.when}`)).join('');
+  nearList.innerHTML = (nearest ? [nearest] : near).map((item) => worldCard(item.work, `${placeName(item)} · ${item.when}`)).join('');
   nearList.scrollLeft = 0;
   fillPosters(nearList);
 

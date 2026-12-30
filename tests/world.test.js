@@ -25,6 +25,9 @@ assert.ok(run('koreaAt(1592).length') > 0);
 // 작품이 없는 해는 가장 가까운 작품을 알려 준다
 assert.strictEqual(run('worldAt(900).near.length'), 0);
 assert.strictEqual(run('worldAt(900).nearest.work.title'), '수리요타이');
+// '그 밖' 줄의 작품은 실제 장소 이름이 있고, 현대가 배경인 모험물은 넣지 않는다
+assert.ok(run("Object.values(WORLD_TIMES).every((t) => (t.place === 'ETC') === Boolean(t.where))"));
+assert.ok(run("!WORLD_TIMES['쥬라기 공원'] && !WORLD_TIMES['어벤져스']"));
 // 같은 줄의 작품끼리 겹치지 않는다
 for (const [place] of run('WORLD_PLACES').slice(1)) {
   const packed = run(`packLane(worldItems().filter((item) => item.place === '${place}')).map(({ left, length, row, work }) => [row, left, left + Math.max(length, [...work.title].length * 12.5)])`);
