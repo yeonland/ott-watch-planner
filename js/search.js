@@ -10,7 +10,7 @@ function workKeywords(work) {
   const ost = typeof officialOstKeywords === 'function' ? officialOstKeywords(work) : [];
   const compactTitle = work.title.replace(/\s+/g, ''); // '닥터후'로 쳐도 '닥터 후'를 찾는다
   return [work.title, compactTitle, work.originalTitle, work.englishTitle, ...workCountries(work).map((code) => COUNTRY_LABELS[code]), TYPE_LABELS[work.type],
-    ...work.genres, ...work.periods, ...work.themes, ...ost]
+    work.settingText, ...(work.searchWords ?? []), ...work.genres, ...work.periods, ...work.themes, ...ost]
     .filter(Boolean)
     .map((keyword) => keyword.toLowerCase());
 }
@@ -27,6 +27,15 @@ function isCloseMatch(work, query) {
   const keywords = workKeywords(work);
   const starts = keywords.flatMap((keyword) => keyword.split(/[^\p{L}\p{M}\p{N}]+/u));
   return queryWords(query).every((word) => [...keywords, ...starts].some((text) => text.startsWith(word)));
+}
+
+// 한 쪽에 보여줄 작품과 쪽 번호 (범위를 벗어난 번호는 가까운 쪽으로 맞춘다)
+const PAGE_SIZE = 12;
+
+function pageOf(list, page) {
+  const total = Math.max(1, Math.ceil(list.length / PAGE_SIZE));
+  const current = Math.min(Math.max(1, page), total);
+  return { items: list.slice((current - 1) * PAGE_SIZE, current * PAGE_SIZE), current, total };
 }
 
 function filterWorks(list, query, filters) {

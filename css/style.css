@@ -1051,3 +1051,25 @@ a {
 .loose-section { margin-top: 32px; }
 .loose-none { margin-bottom: 6px; }
 .loose-title { margin-bottom: 16px; font-size: 14px; font-weight: 600; color: var(--color-gray); }
+.more-results:not(:empty) { margin: 16px 0; }
+.more-button { margin-top: 12px; }
+.more-button[aria-disabled="true"] { opacity: 0.6; }
+
+/* 15. 탐색 목록: 12편씩 쪽으로 나누고, 불러온 작품은 두 줄로 옆으로 넘긴다 */
+.explore-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px 10px; }
+.poster-strip {
+    list-style: none; display: grid; grid-auto-flow: column; grid-template-rows: auto auto; grid-auto-columns: 29%;
+    gap: 18px 10px; overflow-x: auto; padding-bottom: 10px; overscroll-behavior-x: contain;
+}
+.poster-strip.is-short { grid-template-rows: auto; }
+.explore-grid .poster-title, .poster-strip .poster-title {
+    font-size: 13px; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
+}
+.pager { display: flex; justify-content: center; align-items: center; gap: 16px; margin-top: 24px; }
+.pager[hidden] { display: none; }
+.pager-button { width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--color-gray); background: transparent; color: var(--color-ivory); font-size: 22px; line-height: 1; cursor: pointer; }
+.pager-button[aria-disabled="true"] { opacity: 0.35; cursor: default; }
+.pager-number { min-width: 64px; text-align: center; font-size: 14px; font-variant-numeric: tabular-nums; }
+@media (min-width: 480px) { .explore-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } .poster-strip { grid-auto-columns: 22%; } }
+@media (min-width: 900px) { .explore-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); } .poster-strip { grid-auto-columns: 15%; } }
+.explore-grid .poster-card, .poster-strip .poster-card { word-break: keep-all; overflow-wrap: anywhere; }

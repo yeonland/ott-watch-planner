@@ -2,6 +2,8 @@
 // 포스터·공식 줄거리는 TMDB에서 받아온다 (media: TMDB 검색 구분, movie | tv)
 // originalTitle: 외국 작품의 원제. 상세에 함께 보여주고 검색에도 쓴다
 // country: 만든 나라, settings: 이야기의 배경 나라 (만든 나라와 다를 때만 적는다. 예: 쇼군 = 미국 제작, 일본 배경)
+// settingText: 배경이 지금의 나라 이름으로 적기 어려울 때 화면에 보여줄 말 (예: 글래디에이터 = 고대 로마)
+// searchWords: 화면에는 안 보이고 검색에만 쓰는 말 (예: 글래디에이터 = 이탈리아)
 // englishTitle: 영어로도 검색되게 하고, TMDB에서 포스터를 찾을 때 쓴다. 다른 작품이 잡히면 tmdbQuery를 따로 적는다 (Hero → 마지막 액션 히어로)
 const COUNTRY_LABELS = { KR: '한국', JP: '일본', US: '미국', GB: '영국', CN: '중국', IN: '인도', TH: '태국', FR: '프랑스' };
 const TYPE_LABELS = { movie: '영화', drama: '드라마', animation: '애니메이션', series: '영상 시리즈' };
@@ -21,7 +23,7 @@ const works = [
   { id: 'work-012', title: '인터스텔라', originalTitle: 'Interstellar', year: 2014, type: 'movie', media: 'movie', country: 'US', genres: ['SF', '드라마'], periods: ['근미래'], themes: ['우주', '가족'], synopsis: '황폐해진 지구를 떠나 인류가 살 곳을 찾아 우주로 나선 탐사대의 이야기.' },
   { id: 'work-013', title: '신과함께-죄와 벌', year: 2017, type: 'movie', media: 'movie', country: 'KR', genres: ['판타지', '드라마'], periods: ['현대'], themes: ['신화·전설', '저승'], synopsis: '죽은 소방관이 저승 차사들과 함께 일곱 번의 재판을 받는다.' },
   { id: 'work-014', title: '센과 치히로의 행방불명', originalTitle: '千と千尋の神隠し', year: 2001, type: 'animation', media: 'movie', country: 'JP', genres: ['판타지', '모험'], periods: ['현대'], themes: ['신화·전설', '성장'], synopsis: '신들의 세계에 들어간 소녀가 부모님을 구하기 위해 온천장에서 일하게 된다.' },
-  { id: 'work-015', title: '모아나', originalTitle: 'Moana', year: 2016, type: 'animation', media: 'movie', country: 'US', genres: ['모험', '뮤지컬'], periods: [], themes: ['신화·전설', '바다', '성장'], synopsis: '섬을 구하기 위해 바다로 나선 소녀가 반신반인 마우이를 만난다.' },
+  { id: 'work-015', title: '모아나', originalTitle: 'Moana', year: 2016, type: 'animation', media: 'movie', country: 'US', settingText: '옛 폴리네시아', genres: ['모험', '뮤지컬'], periods: [], themes: ['신화·전설', '바다', '성장'], synopsis: '섬을 구하기 위해 바다로 나선 소녀가 반신반인 마우이를 만난다.' },
   { id: 'work-016', title: '도깨비', year: 2016, type: 'drama', media: 'tv', country: 'KR', genres: ['판타지', '로맨스'], periods: ['현대'], themes: ['신화·전설', '저승'], synopsis: '불멸의 삶을 끝내려는 도깨비와 저승사자, 그리고 도깨비 신부의 이야기.' },
   { id: 'work-017', title: '썸머 워즈', originalTitle: 'サマーウォーズ', year: 2009, type: 'animation', media: 'movie', country: 'JP', genres: ['SF', '가족'], periods: ['현대'], themes: ['여름', '가족', '가상 세계'], synopsis: '여름방학에 시골 대가족 집을 찾은 소년이 가상 세계의 위기에 휘말린다.' },
   { id: 'work-018', title: '이웃집 토토로', originalTitle: 'となりのトトロ', year: 1988, type: 'animation', media: 'movie', country: 'JP', genres: ['판타지', '가족'], periods: ['1950년대'], themes: ['여름', '시골', '요괴'], synopsis: '시골로 이사 온 자매가 숲속의 신비한 존재 토토로를 만난다.' },
@@ -54,7 +56,7 @@ const works = [
   { id: 'work-044', title: '다운튼 애비', originalTitle: 'Downton Abbey', englishTitle: 'Downton Abbey', year: 2010, type: 'drama', media: 'tv', country: 'GB', genres: ['사극', '드라마'], periods: ['20세기 초 영국'], themes: ['귀족', '신분'], synopsis: '1912년부터 이어지는 이야기. 저택에 사는 귀족 가문과 그곳에서 일하는 사람들의 삶이 시대와 함께 바뀐다.' },
   { id: 'work-045', title: '더 크라운', originalTitle: 'The Crown', englishTitle: 'The Crown', year: 2016, type: 'drama', media: 'tv', country: 'GB', genres: ['사극', '드라마'], periods: ['20세기 영국'], themes: ['왕실', '실존 인물'], synopsis: '젊은 나이에 왕위에 오른 엘리자베스 2세와 영국 왕실의 이야기.' },
   { id: 'work-046', title: '더 페이버릿: 여왕의 여자', originalTitle: 'The Favourite', englishTitle: 'The Favourite', year: 2018, type: 'movie', media: 'movie', country: 'GB', genres: ['사극', '코미디'], periods: ['18세기 영국'], themes: ['궁중 문화', '권력 다툼'], synopsis: '18세기 초 앤 여왕의 총애를 두고 두 여인이 치열하게 겨룬다.' },
-  { id: 'work-047', title: '글래디에이터', originalTitle: 'Gladiator', englishTitle: 'Gladiator', year: 2000, type: 'movie', media: 'movie', country: 'US', genres: ['사극', '액션'], periods: ['고대 로마'], themes: ['검투사', '복수'], synopsis: '모든 것을 잃고 검투사가 된 로마 장군이 황제에게 복수하기 위해 콜로세움에 선다.' },
+  { id: 'work-047', title: '글래디에이터', originalTitle: 'Gladiator', englishTitle: 'Gladiator', year: 2000, type: 'movie', media: 'movie', country: 'US', settingText: '고대 로마', searchWords: ['이탈리아'], genres: ['사극', '액션'], periods: ['고대 로마'], themes: ['검투사', '복수'], synopsis: '모든 것을 잃고 검투사가 된 로마 장군이 황제에게 복수하기 위해 콜로세움에 선다.' },
   { id: 'work-048', title: '브리저튼', originalTitle: 'Bridgerton', englishTitle: 'Bridgerton', year: 2020, type: 'drama', media: 'tv', country: 'US', settings: ['GB'], genres: ['사극', '로맨스'], periods: ['19세기 영국'], themes: ['결혼', '귀족'], synopsis: '19세기 초 런던 사교계, 브리저튼 가문의 남매들이 사랑과 결혼 상대를 찾는다.' },
   { id: 'work-049', title: '쇼군', originalTitle: 'Shōgun', englishTitle: 'Shogun', year: 2024, type: 'drama', media: 'tv', country: 'US', settings: ['JP'], genres: ['사극', '드라마'], periods: ['일본 전국시대'], themes: ['사무라이', '권력 다툼'], synopsis: '1600년 일본에 표류한 영국인 항해사가 권력 싸움의 한가운데 선 영주 토라나가를 만난다.' },
   { id: 'work-050', title: '노예 12년', originalTitle: '12 Years a Slave', englishTitle: '12 Years a Slave', year: 2013, type: 'movie', media: 'movie', country: 'US', genres: ['사극', '드라마'], periods: ['19세기 미국'], themes: ['노예제', '실화'], synopsis: '1841년 자유인이던 음악가가 납치되어 노예로 팔린 뒤 12년을 견뎌 낸 실화.' },
