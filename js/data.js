@@ -138,6 +138,12 @@ const works = [
   { id: 'work-125', title: '마당을 나온 암탉', englishTitle: 'Leafie, a Hen Into the Wild', year: 2011, type: 'animation', media: 'movie', country: 'KR', genres: ['드라마', '가족'], periods: [], themes: ['동물', '가족', '동화 원작'], synopsis: '양계장을 나온 암탉 잎싹이 청둥오리의 알을 품어 초록이를 키운다.' },
   { id: 'work-126', title: '파닥파닥', englishTitle: 'Padak', year: 2012, type: 'animation', media: 'movie', country: 'KR', genres: ['드라마'], periods: ['현대'], themes: ['바다', '동물', '탈출'], synopsis: '바다에서 잡혀 횟집 수조에 갇힌 고등어가 다시 바다로 돌아가려 몸부림친다.' },
   { id: 'work-127', title: '언더독', englishTitle: 'Underdog', tmdbQuery: '언더독', year: 2019, type: 'animation', media: 'movie', country: 'KR', genres: ['모험', '가족'], periods: ['현대'], themes: ['동물', '탈출', '우정'], synopsis: '주인에게 버려진 개 뭉치가 떠돌이 개들과 함께 자유로운 땅을 찾아 나선다.' },
+  // 모험 영화: 다른 작업과 번호가 겹치지 않게 256번부터 쓴다
+  { id: 'work-256', title: '미이라', originalTitle: 'The Mummy', englishTitle: 'The Mummy', year: 1999, type: 'movie', media: 'movie', country: 'US', settingText: '이집트', searchWords: ['미라'], genres: ['모험', '판타지'], periods: ['1920년대'], themes: ['고대 이집트', '저주', '보물'], synopsis: '1920년대 이집트, 사막에 묻힌 도시를 찾아간 탐험대가 수천 년 잠들어 있던 미라를 깨운다.' },
+  { id: 'work-257', title: '쥬만지', originalTitle: 'Jumanji', englishTitle: 'Jumanji', year: 1995, type: 'movie', media: 'movie', country: 'US', searchWords: ['주만지'], genres: ['모험', '판타지'], periods: ['1960년대', '1990년대'], themes: ['보드게임', '정글', '가족'], synopsis: '1969년 보드게임 속으로 사라진 소년이 26년 뒤, 게임을 다시 시작한 남매 앞에 어른이 되어 나타난다.' },
+  { id: 'work-258', title: '쥬라기 공원', originalTitle: 'Jurassic Park', englishTitle: 'Jurassic Park', year: 1993, type: 'movie', media: 'movie', country: 'US', searchWords: ['주라기 공원', '주라기공원'], genres: ['SF', '모험'], periods: ['현대'], themes: ['공룡', '섬', '복제'], synopsis: '되살린 공룡을 풀어놓은 섬의 테마파크, 개장을 앞두고 울타리의 전기가 끊긴다.' },
+  { id: 'work-259', title: '어벤져스', originalTitle: 'The Avengers', englishTitle: 'The Avengers', year: 2012, type: 'movie', media: 'movie', country: 'US', searchWords: ['어벤저스', '마블'], genres: ['액션', 'SF'], periods: ['현대'], themes: ['히어로', '외계인', '팀워크'], synopsis: '지구를 노리는 로키와 외계 군대에 맞서 아이언맨, 토르, 헐크, 캡틴 아메리카가 한 팀으로 모인다.' },
+  { id: 'work-260', title: '퍼스트 어벤져', originalTitle: 'Captain America: The First Avenger', englishTitle: 'Captain America: The First Avenger', year: 2011, type: 'movie', media: 'movie', country: 'US', searchWords: ['캡틴 아메리카', '퍼스트 어벤저', '마블'], genres: ['액션', 'SF'], periods: ['1940년대'], themes: ['히어로', '제2차 세계대전', '성장'], synopsis: '제2차 세계대전 중 몸이 약해 입대하지 못하던 청년이 실험에 자원해 캡틴 아메리카가 된다.' },
 ];
 
 // 홈 기획전: 주제 하나로 묶은 큐레이션
@@ -147,4 +153,5 @@ const collections = [
   { id: 'japan-summer', title: '일본 애니메이션의 여름', description: '매미 소리가 들리는 여름 방학', workIds: ['work-008', 'work-017', 'work-018', 'work-019'] },
   { id: 'world-period', title: '나라를 건너는 시대극', description: '인도의 독립운동부터 프랑스의 총사까지', workIds: ['work-027', 'work-033', 'work-036', 'work-039', 'work-046', 'work-049', 'work-051', 'work-054'] },
   { id: 'animation-movies', title: '스크린을 물들인 애니메이션', description: '손그림부터 유화까지, 나라마다 다른 그림', workIds: ['work-065', 'work-095', 'work-125', 'work-121', 'work-123', 'work-122', 'work-114', 'work-085'] },
+  { id: 'imagined-adventure', title: '상상이 현실이 되는 모험', description: '공룡이 깨어나고, 게임 속 정글이 집 안으로', workIds: ['work-258', 'work-257', 'work-256', 'work-259', 'work-260', 'work-015', 'work-055'] },
 ];

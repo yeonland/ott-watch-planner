@@ -4,6 +4,17 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>SCENE SIDE - 작품을 발견하는 새로운 시선</title>
+    <meta name="description" content="국가·시대·소재 같은 관심 주제로 영화·드라마를 찾고 감상을 필름처럼 모으는 콘텐츠 아카이브.">
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="ko_KR">
+    <meta property="og:site_name" content="SCENE SIDE">
+    <meta property="og:title" content="SCENE SIDE — 작품을 발견하는 새로운 시선">
+    <meta property="og:description" content="국가·시대·소재 같은 관심 주제로 영화·드라마를 찾고 감상을 필름처럼 모으는 콘텐츠 아카이브.">
+    <meta property="og:url" content="https://ott-watch-planner.vercel.app/">
+    <meta property="og:image" content="https://ott-watch-planner.vercel.app/og-image.png">
+    <meta property="og:image:width" content="1280">
+    <meta property="og:image:height" content="640">
+    <meta name="twitter:card" content="summary_large_image">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <link rel="stylesheet" href="./css/style.css">
 </head>
@@ -147,6 +158,42 @@
         <section data-view="timeline" aria-labelledby="timeline-title" hidden>
             <p class="eyebrow">TIMELINE</p>
             <h1 id="timeline-title" class="page-title" tabindex="-1">연표</h1>
+            <div class="tl-row tl-switch" role="group" aria-label="연표 종류">
+                <a class="tl-chip tab" id="tl-to-korea" href="#/timeline">한국 연표</a>
+                <a class="tl-chip tab" id="tl-to-world" href="#/timeline?view=world">세계 연표</a>
+            </div>
+            <div id="world-view" hidden>
+                <p class="tl-lead">같은 때, 다른 나라에서는 무슨 이야기가 있었을까요? 해를 옮기며 나라별 작품을 나란히 보세요.</p>
+                <div class="world-control">
+                    <button type="button" id="world-prev" class="pager-button" aria-label="이전 작품의 해">‹</button>
+                    <p id="world-year" class="world-year" role="status"></p>
+                    <button type="button" id="world-next" class="pager-button" aria-label="다음 작품의 해">›</button>
+                </div>
+                <input id="world-range" class="world-range" type="range" min="0" max="100" step="1" aria-label="해 고르기">
+                <div id="world-scroll" class="world-scroll" role="region" aria-label="나라별 세계 연표" tabindex="0"><div id="world-chart" class="world-chart"></div></div>
+                <p class="stats-note">글자 밑 선은 이야기가 이어지는 기간이에요. 한국은 작품이 많아 막대 높이로 편수를 보여 줘요. 1500년 전은 좁게 그렸어요. ‘그 밖’에는 로마와 이집트처럼 작품이 한두 편뿐인 곳을 모았어요.</p>
+                <section class="world-section">
+                    <h2 id="world-near-title" class="section-title"></h2>
+                    <p id="world-near-note" class="stats-note"></p>
+                    <ul id="world-near" class="poster-strip is-short"></ul>
+                </section>
+                <section class="world-section">
+                    <h2 class="section-title">같은 때, 한국은</h2>
+                    <p id="world-korea-note" class="stats-note"></p>
+                    <ul id="world-korea" class="poster-strip is-short"></ul>
+                </section>
+                <section class="world-section">
+                    <h2 class="section-title">시간을 넘나드는 작품</h2>
+                    <p class="stats-note">한 해에 놓을 수 없는 이야기들이에요. 어느 해를 골라도 늘 여기 있어요.</p>
+                    <ul id="world-drift" class="poster-strip is-short"></ul>
+                </section>
+                <details class="filter-panel world-section">
+                    <summary class="filter-toggle">시대순 목록으로 보기</summary>
+                    <ol id="world-all" class="world-all"></ol>
+                </details>
+                <p class="stats-note world-section">배경 연도는 작품 속 이야기 기준이고, 분명하지 않으면 '무렵'으로 적었어요. 현대와 가상의 나라 이야기는 뺐어요.</p>
+            </div>
+            <div id="korea-view">
             <p class="tl-lead">삼국시대부터 현대까지 <span id="tl-total"></span>편을 배경 시대순으로 모았어요. 어디서 볼 수 있는지 함께 확인하고, 본 작품은 바로 기록하세요.</p>
             <div class="tl-bar" id="tl-top">
                 <div class="tl-row" id="tl-tabs" role="group" aria-label="시대"></div>
@@ -176,6 +223,7 @@
                 <span>‘내 구독’은 마이에 등록한 OTT로 볼 수 있는 작품만 보여 줘요.</span>
                 <span>시대는 작품 속 배경 기준이고, 타임슬립물은 과거 쪽 시대순으로 정렬했어요.</span>
                 <span>‘시청처 확인 전’은 아직 볼 수 있는 곳을 확인하지 못한 작품이에요. 서비스별 목록은 수시로 바뀌니 재생 전에 앱에서 한 번 더 확인하세요.</span>
+            </div>
             </div>
         </section>
 
@@ -328,6 +376,8 @@
     <script src="./js/ost.js"></script>
     <script src="./js/ost-data.js"></script>
     <script src="./js/timeline.js"></script>
+    <script src="./js/world-data.js"></script>
+    <script src="./js/world.js"></script>
     <script src="./js/app.js"></script>
     <!-- 클라우드 저장: 불러오지 못해도 브라우저 저장으로 계속 동작한다 -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js"></script>

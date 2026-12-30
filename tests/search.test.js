@@ -55,6 +55,10 @@ for (const query of ['닥터후', '닥터 후', 'doctor who', '영국 시간여�
 for (const query of ['로마', '고대 로마', '이탈리아']) assert.ok(split(query).close.includes('글래디에이터'), query);
 assert.ok(split('폴리네시아').loose.concat(split('폴리네시아').close).includes('모아나'));
 
+for (const [query, title] of [['어벤저스', '어벤져스'], ['쥬라기공원', '쥬라기 공원'], ['주만지', '쥬만지'], ['미라', '미이라'], ['캡틴 아메리카', '퍼스트 어벤져'], ['이집트', '미이라'], ['공룡', '쥬라기 공원']]) {
+  assert.ok(split(query).close.includes(title), query);
+}
+
 // 쪽 나누기: 12편씩, 범위를 벗어난 번호는 가까운 쪽
 const page = (count, number) => { const p = run(`pageOf(Array.from({ length: ${count} }, (_, i) => i), ${number})`); return [p.items[0] ?? null, p.items.length, p.current, p.total]; };
 assert.deepStrictEqual(page(25, 3), [24, 1, 3, 3]);

@@ -265,7 +265,7 @@ SCENE SIDE는 작품명·장르 중심의 검색을 넘어 **주제와 맥락으
 - [x] 기존 UI에서 `Dabom`, `다봄` 등 **옛 서비스명 교체**
 - [x] SCENE SIDE 영화관 콘셉트와 디자인 토큰 반영
 - [x] 홈·탐색·상세·보관함·마이 화면 이동
-- [x] 초기 작품 데이터(실제 작품 127편) 출력
+- [x] 초기 작품 데이터(실제 작품 132편) 출력
 - [x] 제목 및 주제 키워드 검색
 - [x] 국가·장르·시대·소재 필터 (초기 데이터가 지원하는 범위에서)
 - [x] 작품 상세와 줄거리·태그 표시
@@ -289,6 +289,8 @@ SCENE SIDE는 작품명·장르 중심의 검색을 넘어 **주제와 맥락으
 - [x] 외국 작품 29편 추가 (2026-12-30): 인도·태국·중국·일본·영국·미국·프랑스 네 편씩과 닥터 후, 원제·영어 제목으로도 검색
 - [x] 애니메이션 영화 72편 추가 (2026-12-30): 나무위키 '애니메이션 영화' 목록을 참고해 고르고, 태그와 소개는 직접 작성. 기획전 '스크린을 물들인 애니메이션'
 - [x] 검색 결과를 '딱 맞는 작품'과 '글자만 들어간 작품'으로 구분 ('인도' → 라가안 등, 아래에 미인도)
+- **세계 연표 기준 (2026-12-30 결정):** 이야기가 실제 과거에 벌어지면 판타지여도 넣고(미이라, 쥬만지), 현대나 상상 속 세계면 넣지 않고 탐색 태그와 기획전으로 모음(쥬라기 공원, 어벤져스). 한 해에 놓을 수 없는 작품은 '시간을 넘나드는 작품' 칸에 둠(닥터 후)
+- [x] 세계 연표 (2026-12-30): 외국 배경 작품 33편을 나라별 줄에 놓고, 고른 해의 세계와 한국 작품을 나란히 보기
 - [x] 탐색 결과를 12편씩 쪽으로 나누고, 글자만 들어간 작품과 불러온 작품은 두 줄로 옆으로 넘기기
 - [x] 나라별 작품을 TMDB에서 불러와 더 보여주기: 국가만 골랐을 때 직접 고른 작품 아래에 표시, 보관하면 작품 정보도 기록에 함께 저장 (시대·소재 태그는 없어서 검색·필터에는 넣지 않음)
 - [ ] **나중에 할 일:** 공식 OST를 더 많은 작품으로 넓히기. 곡이 늘면 탐색 결과에 'OST로 찾음' 표시를 붙여 왜 나왔는지 알려 주기
@@ -320,9 +322,11 @@ ott-watch-planner/
 ├── css/style.css       # SCENE SIDE 4색 토큰·글꼴 스타일
 ├── fonts/              # 학교안심엣지·에이투지체 (OFL)
 ├── js/
-│   ├── data.js         # 실제 작품 127편 + 시대·소재 태그 + 기획전
+│   ├── data.js         # 실제 작품 132편 + 시대·소재 태그 + 기획전
 │   ├── timeline-data.js # 연표 작품 450편: 배경 시대·볼 수 있는 곳·방영 정보 (2026-12 기준)
 │   ├── timeline-merge.js # 연표 작품을 카탈로그·기획전에 합침 (같은 제목은 기존 작품에 연결)
+│   ├── world-data.js   # 세계 연표: 작품 속 때와 장소
+│   ├── world.js        # 세계 연표 그래프
 │   ├── timeline.js     # 연표 화면, 봤어요·보관 기록, 상세의 볼 수 있는 곳
 │   ├── search.js       # 제목·태그 검색과 필터
 │   ├── library.js      # 보관·감상·별점·회차 기록(localStorage), 월간 통계, 이어서 볼 작품
@@ -345,7 +349,7 @@ ott-watch-planner/
 
 - **포스터 없이 빠르게 확인:** `index.html`을 브라우저로 엽니다. API 없이 제목 플레이스홀더로 동작합니다.
 - **포스터까지 확인:** [TMDB](https://www.themoviedb.org/settings/api)에서 "API 읽기 액세스 토큰"을 발급한 뒤, Vercel 프로젝트 환경 변수 `TMDB_API_KEY`에 넣고 배포하거나 `vercel dev`로 실행합니다(로컬은 `.env.local`에 `TMDB_API_KEY=...`).
-- **테스트:** `node tests/search.test.js`, `node tests/library.test.js`, `node tests/subscriptions.test.js`, `node tests/timeline.test.js`, `node tests/sync.test.js`, `node tests/ost.test.js`, `node tests/discover.test.js`
+- **테스트:** `node tests/search.test.js`, `node tests/library.test.js`, `node tests/subscriptions.test.js`, `node tests/timeline.test.js`, `node tests/sync.test.js`, `node tests/ost.test.js`, `node tests/discover.test.js`, `node tests/world.test.js`
 
 로그인 없이도 모든 기능이 동작하며, 이때 기록은 현재 브라우저에만 저장됩니다.
 
