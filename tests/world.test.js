@@ -23,8 +23,8 @@ assert.ok(run('worldX(-9999)') === 0 && run('worldX(9999) === WORLD_WIDTH'));
 assert.strictEqual(run('worldAt(1600).near[0].work.title'), '쇼군');
 assert.ok(run('koreaAt(1592).length') > 0);
 // 작품이 없는 해는 가장 가까운 작품을 알려 준다
-assert.strictEqual(run('worldAt(650).near.length'), 0);
-assert.strictEqual(run('worldAt(650).nearest.work.title'), '뮬란');
+assert.strictEqual(run('worldAt(-700).near.length'), 0);
+assert.strictEqual(run('worldAt(-700).nearest.work.title'), '영웅: 천하의 시작');
 // '그 밖' 줄의 작품은 실제 장소 이름이 있고, 현대가 배경인 모험물은 넣지 않는다
 assert.ok(run("Object.values(WORLD_TIMES).every((t) => (t.place === 'ETC') === Boolean(t.where))"));
 assert.ok(run("!WORLD_TIMES['쥬라기 공원'] && !WORLD_TIMES['어벤져스']"));
