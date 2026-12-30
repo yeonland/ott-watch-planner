@@ -1,7 +1,9 @@
 // 작품 카탈로그: 실제 작품이며, 시대·소재 태그와 짧은 소개는 SCENE SIDE가 직접 정리했다.
 // 포스터·공식 줄거리는 TMDB에서 받아온다 (media: TMDB 검색 구분, movie | tv)
 // originalTitle: 외국 작품의 원제. 상세에 함께 보여주고 검색에도 쓴다
-const COUNTRY_LABELS = { KR: '한국', JP: '일본', US: '미국', GB: '영국' };
+// country: 만든 나라, settings: 이야기의 배경 나라 (만든 나라와 다를 때만 적는다. 예: 쇼군 = 미국 제작, 일본 배경)
+// englishTitle: 영어로도 검색되게 하고, TMDB에서 포스터를 찾을 때 쓴다
+const COUNTRY_LABELS = { KR: '한국', JP: '일본', US: '미국', GB: '영국', CN: '중국', IN: '인도', TH: '태국', FR: '프랑스' };
 const TYPE_LABELS = { movie: '영화', drama: '드라마', animation: '애니메이션', series: '영상 시리즈' };
 
 const works = [
@@ -31,6 +33,35 @@ const works = [
   { id: 'work-024', title: '응답하라 1988', year: 2015, type: 'drama', media: 'tv', country: 'KR', genres: ['드라마', '코미디'], periods: ['1980년대'], themes: ['가족', '이웃', '성장'], synopsis: '1988년 서울 쌍문동 골목, 다섯 가족과 친구들의 이야기.' },
   { id: 'work-025', title: '시그널', year: 2016, type: 'drama', media: 'tv', country: 'KR', genres: ['스릴러', '드라마'], periods: ['1980년대', '현대'], themes: ['미제 사건', '과거와의 교신'], synopsis: '과거의 형사와 무전으로 연결된 현재의 프로파일러가 미제 사건을 함께 쫓는다.' },
   { id: 'work-026', title: '귀멸의 칼날', originalTitle: '鬼滅の刃', year: 2019, type: 'animation', media: 'tv', country: 'JP', genres: ['액션', '판타지'], periods: ['다이쇼 시대'], themes: ['요괴', '가족'], synopsis: '혈귀가 된 여동생을 사람으로 되돌리기 위해 소년이 귀살대에 들어간다.' },
+  // 외국 작품: 나라마다 네 편씩 (2026-12-30)
+  { id: 'work-027', title: 'RRR', originalTitle: 'రౌద్రం రణం రుధిరం', englishTitle: 'RRR', year: 2022, type: 'movie', media: 'movie', country: 'IN', genres: ['사극', '액션'], periods: ['영국령 인도'], themes: ['독립운동', '우정'], synopsis: '1920년대 영국이 다스리던 인도, 서로의 정체를 모른 채 친구가 된 두 남자가 제국에 맞선다.' },
+  { id: 'work-028', title: '라가안', originalTitle: 'लगान', englishTitle: 'Lagaan', year: 2001, type: 'movie', media: 'movie', country: 'IN', genres: ['사극', '스포츠'], periods: ['영국령 인도'], themes: ['식민지', '크리켓'], synopsis: '가뭄에 시달리는 마을 사람들이 세금을 면제받으려고 영국군과 크리켓 경기를 벌인다.' },
+  { id: 'work-029', title: '조다 악바르', originalTitle: 'जोधा अकबर', englishTitle: 'Jodhaa Akbar', year: 2008, type: 'movie', media: 'movie', country: 'IN', genres: ['사극', '로맨스'], periods: ['무굴 제국'], themes: ['궁중 문화', '정략결혼'], synopsis: '16세기 무굴 황제 악바르와 힌두 공주 조다, 동맹으로 맺은 결혼이 사랑으로 바뀌어 간다.' },
+  { id: 'work-030', title: '바지라오 마스타니', originalTitle: 'बाजीराव मस्तानी', englishTitle: 'Bajirao Mastani', year: 2015, type: 'movie', media: 'movie', country: 'IN', genres: ['사극', '로맨스'], periods: ['마라타 제국'], themes: ['궁중 문화', '금지된 사랑'], synopsis: '18세기 마라타 제국의 재상 바지라오와 두 번째 부인 마스타니의 사랑 이야기.' },
+  { id: 'work-031', title: '그녀의 이름은 난노', originalTitle: 'เด็กใหม่', englishTitle: 'Girl from Nowhere', year: 2018, type: 'drama', media: 'tv', country: 'TH', genres: ['스릴러', '미스터리'], periods: ['현대'], themes: ['학교', '복수'], synopsis: '정체를 알 수 없는 전학생 난노가 학교를 옮겨 다니며 사람들의 거짓말과 비밀을 드러낸다.' },
+  { id: 'work-032', title: '피막', originalTitle: 'พี่มาก..พระโขนง', englishTitle: 'Pee Mak', year: 2013, type: 'movie', media: 'movie', country: 'TH', genres: ['코미디', '호러'], periods: ['라타나코신 왕조'], themes: ['귀신', '전설'], synopsis: '전쟁에서 돌아온 막과 친구들, 그런데 마을에는 아내 낙이 이미 죽었다는 소문이 돈다.' },
+  { id: 'work-033', title: '수리요타이', originalTitle: 'สุริโยไท', englishTitle: 'The Legend of Suriyothai', year: 2001, type: 'movie', media: 'movie', country: 'TH', genres: ['사극', '전쟁'], periods: ['아유타야 왕조'], themes: ['궁중 문화', '왕비'], synopsis: '16세기 아유타야, 내분과 버마의 침공 속에서 나라를 지키려 한 왕비 수리요타이의 일생.' },
+  { id: 'work-034', title: '배드 지니어스', originalTitle: 'ฉลาดเกมส์โกง', englishTitle: 'Bad Genius', year: 2017, type: 'movie', media: 'movie', country: 'TH', genres: ['스릴러', '드라마'], periods: ['현대'], themes: ['학교', '시험'], synopsis: '천재 소녀가 친구들의 시험을 돕다가 국제 시험을 무대로 한 거대한 커닝 작전에 뛰어든다.' },
+  { id: 'work-035', title: '패왕별희', originalTitle: '霸王別姬', englishTitle: 'Farewell My Concubine', year: 1993, type: 'movie', media: 'movie', country: 'CN', genres: ['사극', '드라마'], periods: ['20세기 중국'], themes: ['경극', '격변기'], synopsis: '경극 학교에서 함께 자란 두 배우의 삶이 격변하는 20세기 중국의 역사와 얽힌다.' },
+  { id: 'work-036', title: '영웅: 천하의 시작', originalTitle: '英雄', englishTitle: 'Hero', year: 2002, type: 'movie', media: 'movie', country: 'CN', genres: ['사극', '무협'], periods: ['중국 전국시대'], themes: ['암살', '권력 다툼'], synopsis: '천하 통일을 앞둔 진나라 왕 앞에서 이름 없는 무사가 자객들을 물리친 이야기를 들려준다.' },
+  { id: 'work-037', title: '랑야방: 권력의 기록', originalTitle: '琅琊榜', englishTitle: 'Nirvana in Fire', year: 2015, type: 'drama', media: 'tv', country: 'CN', genres: ['사극', '드라마'], periods: ['가상의 중국'], themes: ['권력 다툼', '복수'], synopsis: '누명을 쓰고 가문을 잃은 장수가 책사 매장소가 되어 수도로 돌아와 진실을 밝히려 한다.' },
+  { id: 'work-038', title: '옹정황제의 여인', originalTitle: '甄嬛傳', englishTitle: 'Empresses in the Palace', year: 2011, type: 'drama', media: 'tv', country: 'CN', genres: ['사극', '드라마'], periods: ['청나라'], themes: ['궁중 문화', '후궁'], synopsis: '옹정제의 후궁으로 들어간 견환이 암투로 가득한 궁에서 살아남는 법을 배워 간다.' },
+  { id: 'work-039', title: '7인의 사무라이', originalTitle: '七人の侍', englishTitle: 'Seven Samurai', year: 1954, type: 'movie', media: 'movie', country: 'JP', genres: ['사극', '액션'], periods: ['일본 전국시대'], themes: ['사무라이', '의리'], synopsis: '도적 떼에 시달리던 마을 사람들이 마을을 지켜 줄 사무라이 일곱 명을 모은다.' },
+  { id: 'work-040', title: '황혼의 사무라이', originalTitle: 'たそがれ清兵衛', englishTitle: 'The Twilight Samurai', year: 2002, type: 'movie', media: 'movie', country: 'JP', genres: ['사극', '드라마'], periods: ['에도 시대'], themes: ['사무라이', '가족'], synopsis: '막부 말기, 두 딸과 노모를 돌보며 조용히 살던 하급 무사에게 피할 수 없는 결투 명령이 내려진다.' },
+  { id: 'work-041', title: '바람의 검심', originalTitle: 'るろうに剣心', englishTitle: 'Rurouni Kenshin', year: 2012, type: 'movie', media: 'movie', country: 'JP', genres: ['사극', '액션'], periods: ['메이지 시대'], themes: ['사무라이', '속죄'], synopsis: '전설의 칼잡이였던 켄신이 메이지 시대에 사람을 죽이지 않겠다고 맹세하고 떠돈다.' },
+  { id: 'work-042', title: '료마전', originalTitle: '龍馬伝', englishTitle: 'Ryomaden', year: 2010, type: 'drama', media: 'tv', country: 'JP', genres: ['사극', '드라마'], periods: ['에도 시대'], themes: ['실존 인물', '격변기'], synopsis: '막부 말기 새로운 일본을 꿈꾼 사카모토 료마의 삶을 이와사키 야타로의 눈으로 그린다.' },
+  { id: 'work-043', title: '오만과 편견', originalTitle: 'Pride & Prejudice', englishTitle: 'Pride & Prejudice', year: 2005, type: 'movie', media: 'movie', country: 'GB', genres: ['사극', '로맨스'], periods: ['18세기 말 영국'], themes: ['결혼', '소설 원작'], synopsis: '할 말은 하는 엘리자베스와 무뚝뚝한 다아시가 오해를 넘어 서로를 알아 간다.' },
+  { id: 'work-044', title: '다운튼 애비', originalTitle: 'Downton Abbey', englishTitle: 'Downton Abbey', year: 2010, type: 'drama', media: 'tv', country: 'GB', genres: ['사극', '드라마'], periods: ['20세기 초 영국'], themes: ['귀족', '신분'], synopsis: '1912년부터 이어지는 이야기. 저택에 사는 귀족 가문과 그곳에서 일하는 사람들의 삶이 시대와 함께 바뀐다.' },
+  { id: 'work-045', title: '더 크라운', originalTitle: 'The Crown', englishTitle: 'The Crown', year: 2016, type: 'drama', media: 'tv', country: 'GB', genres: ['사극', '드라마'], periods: ['20세기 영국'], themes: ['왕실', '실존 인물'], synopsis: '젊은 나이에 왕위에 오른 엘리자베스 2세와 영국 왕실의 이야기.' },
+  { id: 'work-046', title: '더 페이버릿: 여왕의 여자', originalTitle: 'The Favourite', englishTitle: 'The Favourite', year: 2018, type: 'movie', media: 'movie', country: 'GB', genres: ['사극', '코미디'], periods: ['18세기 영국'], themes: ['궁중 문화', '권력 다툼'], synopsis: '18세기 초 앤 여왕의 총애를 두고 두 여인이 치열하게 겨룬다.' },
+  { id: 'work-047', title: '글래디에이터', originalTitle: 'Gladiator', englishTitle: 'Gladiator', year: 2000, type: 'movie', media: 'movie', country: 'US', genres: ['사극', '액션'], periods: ['고대 로마'], themes: ['검투사', '복수'], synopsis: '모든 것을 잃고 검투사가 된 로마 장군이 황제에게 복수하기 위해 콜로세움에 선다.' },
+  { id: 'work-048', title: '브리저튼', originalTitle: 'Bridgerton', englishTitle: 'Bridgerton', year: 2020, type: 'drama', media: 'tv', country: 'US', settings: ['GB'], genres: ['사극', '로맨스'], periods: ['19세기 영국'], themes: ['결혼', '귀족'], synopsis: '19세기 초 런던 사교계, 브리저튼 가문의 남매들이 사랑과 결혼 상대를 찾는다.' },
+  { id: 'work-049', title: '쇼군', originalTitle: 'Shōgun', englishTitle: 'Shogun', year: 2024, type: 'drama', media: 'tv', country: 'US', settings: ['JP'], genres: ['사극', '드라마'], periods: ['일본 전국시대'], themes: ['사무라이', '권력 다툼'], synopsis: '1600년 일본에 표류한 영국인 항해사가 권력 싸움의 한가운데 선 영주 토라나가를 만난다.' },
+  { id: 'work-050', title: '노예 12년', originalTitle: '12 Years a Slave', englishTitle: '12 Years a Slave', year: 2013, type: 'movie', media: 'movie', country: 'US', genres: ['사극', '드라마'], periods: ['19세기 미국'], themes: ['노예제', '실화'], synopsis: '1841년 자유인이던 음악가가 납치되어 노예로 팔린 뒤 12년을 견뎌 낸 실화.' },
+  { id: 'work-051', title: '타오르는 여인의 초상', originalTitle: 'Portrait de la jeune fille en feu', englishTitle: 'Portrait of a Lady on Fire', year: 2019, type: 'movie', media: 'movie', country: 'FR', genres: ['사극', '로맨스'], periods: ['18세기 프랑스'], themes: ['화가', '금지된 사랑'], synopsis: '외딴 섬에서 귀족 아가씨의 결혼 초상화를 몰래 그려야 하는 화가가 그와 사랑에 빠진다.' },
+  { id: 'work-052', title: '여왕 마고', originalTitle: 'La Reine Margot', englishTitle: 'Queen Margot', year: 1994, type: 'movie', media: 'movie', country: 'FR', genres: ['사극', '드라마'], periods: ['16세기 프랑스'], themes: ['궁중 문화', '종교 전쟁'], synopsis: '1572년, 신교와 구교를 화해시키려던 마고의 결혼식이 대학살로 이어진다.' },
+  { id: 'work-053', title: '시라노', originalTitle: 'Cyrano de Bergerac', englishTitle: 'Cyrano de Bergerac', year: 1990, type: 'movie', media: 'movie', country: 'FR', genres: ['사극', '로맨스'], periods: ['17세기 프랑스'], themes: ['편지', '희곡 원작'], synopsis: '큰 코 때문에 고백하지 못한 검객 시인 시라노가 다른 남자의 이름으로 연애편지를 써 준다.' },
+  { id: 'work-054', title: '삼총사 파트1: 달타냥', originalTitle: 'Les Trois Mousquetaires : D\'Artagnan', englishTitle: 'The Three Musketeers: D\'Artagnan', year: 2023, type: 'movie', media: 'movie', country: 'FR', genres: ['사극', '액션'], periods: ['17세기 프랑스'], themes: ['검술', '소설 원작'], synopsis: '1627년, 총사가 되려고 파리로 온 청년 달타냥이 삼총사를 만나 왕국의 음모에 휘말린다.' },
 ];
 
 // 홈 기획전: 주제 하나로 묶은 큐레이션
@@ -38,4 +69,5 @@ const collections = [
   { id: 'joseon-palace', title: '조선의 궁궐로', description: '왕과 궁중 사람들의 이야기', workIds: ['work-001', 'work-002', 'work-003', 'work-004', 'work-007', 'work-005'] },
   { id: 'time-travel', title: '시간을 건너는 이야기', description: '과거로, 미래로, 다시 오늘로', workIds: ['work-008', 'work-010', 'work-011', 'work-009', 'work-025'] },
   { id: 'japan-summer', title: '일본 애니메이션의 여름', description: '매미 소리가 들리는 여름 방학', workIds: ['work-008', 'work-017', 'work-018', 'work-019'] },
+  { id: 'world-period', title: '나라를 건너는 시대극', description: '인도의 독립운동부터 프랑스의 총사까지', workIds: ['work-027', 'work-033', 'work-036', 'work-039', 'work-046', 'work-049', 'work-051', 'work-054'] },
 ];

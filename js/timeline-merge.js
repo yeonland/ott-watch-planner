@@ -3,6 +3,11 @@
 // id는 제목에서 만들어서, 데이터 순서가 바뀌어도 보관함 기록이 같은 작품을 가리킨다
 const TL_PLATFORM_TO_OTT = { netflix: '넷플릭스', tving: '티빙', wavve: '웨이브', watcha: '왓챠', coupang: '쿠팡플레이', disney: '디즈니+', apple: '애플TV+' };
 
+// 연표 작품은 대부분 한국 제작이다. 다른 나라에서 만들었거나 배경이 다른 작품만 여기에 적는다
+const TL_ORIGIN = {
+  '파친코 시즌 1': { country: 'US', settings: ['KR', 'JP'], englishTitle: 'Pachinko' },
+};
+
 function tlHashId(name) {
   let h = 0;
   for (const ch of name) h = (Math.imul(h, 31) + ch.codePointAt(0)) | 0;
@@ -44,6 +49,7 @@ function tlPeriods(w) {
       themes: [...(w.slip ? ['시간여행'] : []), ...(w.alt ? ['가상 왕실'] : [])],
       synopsis: w.misc ? `${w.air} 작품. 배경 시기는 아직 확인하지 못했어요.` : w.s,
       tl: w,
+      ...TL_ORIGIN[w.n],
     };
     w.wid = work.id;
     works.push(work);

@@ -8,12 +8,16 @@ const filterSelects = document.querySelectorAll('[data-filter]');
 
 const findWork = (id) => works.find((work) => work.id === id);
 
+// 만든 나라와 배경이 다르면 함께 적는다: '미국(배경 일본)'
+const countryText = (work) => COUNTRY_LABELS[work.country]
+  + (work.settings ? `(배경 ${work.settings.map((code) => COUNTRY_LABELS[code]).join('·')})` : '');
+
 // ---------- TMDB 포스터·줄거리 (API를 못 쓰면 null을 돌려주고 제목 플레이스홀더를 유지) ----------
 const tmdbCache = new Map();
 
 function getTmdb(work) {
   if (!tmdbCache.has(work.id)) {
-    const params = new URLSearchParams({ type: work.media, query: work.title, year: work.year });
+    const params = new URLSearchParams({ type: work.media, query: work.englishTitle ?? work.title, year: work.year });
     tmdbCache.set(work.id, fetch(`/api/tmdb?${params}`)
       .then((response) => (response.ok ? response.json() : null))
       .catch(() => null));
@@ -52,7 +56,7 @@ function posterCard(work) {
       <a class="poster-card" href="#/work/${work.id}">
         <div class="poster" data-poster="${work.id}"><span class="poster-fallback">${work.title}</span></div>
         <h3 class="poster-title">${work.title}</h3>
-        <p class="poster-meta">${work.year ?? '연도 미상'} · ${COUNTRY_LABELS[work.country]} · ${TYPE_LABELS[work.type]}</p>
+        <p class="poster-meta">${work.year ?? '연도 미상'} · ${countryText(work)} · ${TYPE_LABELS[work.type]}</p>
       </a>
     </li>`;
 }
@@ -75,7 +79,7 @@ function renderHome() {
     </div>
     <div>
       <h3 class="today-pick-title"><a href="#/work/${work.id}">${work.title}</a></h3>
-      <p class="poster-meta">${work.year ?? '연도 미상'} · ${COUNTRY_LABELS[work.country]} · ${TYPE_LABELS[work.type]}</p>
+      <p class="poster-meta">${work.year ?? '연도 미상'} · ${countryText(work)} · ${TYPE_LABELS[work.type]}</p>
       <p class="today-pick-text">${work.synopsis}</p>
     </div>`;
   fillPosters(pick);
@@ -172,15 +176,32 @@ function moveCollection(step) {
 
 function renderExplore() {
   const results = filterWorks(works, state.query, state.filters);
-  const active = [state.query && `'${state.query}'`, ...[...filterSelects]
+  const country = state.filters.country;
+  const active = [state.query && `'${state.query}'`, country && COUNTRY_LABELS[country], ...[...filterSelects]
     .filter((select) => select.value)
     .map((select) => `${select.dataset.label}: ${select.selectedOptions[0].textContent}`)]
     .filter(Boolean);
 
-  resultCount.textContent = `${active.length ? `${active.join(' · ')} — ` : ''}${results.length}편`;
-  resultList.innerHTML = results.map((work) => posterCard(work)).join('');
+  const query = state.query.trim();
+  const close = results.filter((work) => isCloseMatch(work, query));
+  const loose = results.filter((work) => !close.includes(work));
+
+  resultCount.textContent = `${active.length ? `${active.join(' · ')} — ` : ''}${close.length}편`;
+  resultList.innerHTML = close.map((work) => posterCard(work)).join('');
   emptyState.hidden = results.length > 0;
   fillPosters(resultList);
+
+  // 단어 중간에 글자만 들어간 작품은 아래에 따로 보여준다
+  document.getElementById('loose-section').hidden = loose.length === 0;
+  document.getElementById('loose-none').hidden = close.length > 0;
+  document.getElementById('loose-title').textContent = `'${query}' 글자가 들어간 작품 ${loose.length}편`;
+  const looseList = document.getElementById('loose-results');
+  looseList.innerHTML = loose.map((work) => posterCard(work)).join('');
+  fillPosters(looseList);
+
+  document.querySelectorAll('[data-country]').forEach((chip) => {
+    chip.setAttribute('aria-pressed', String(chip.dataset.country === country));
+  });
 }
 
 const STATUS_LABELS = { want: '보고 싶어요', watching: '시청 중', watched: '감상 완료' };
@@ -201,8 +222,8 @@ function renderDetail(id) {
       <div class="detail-info">
         ${entry ? `<span class="archive-badge status-${entry.status}">보관됨 · ${STATUS_LABELS[entry.status]}</span>` : ''}
         <h1 class="page-title" tabindex="-1">${work.title}</h1>
-        ${work.originalTitle ? `<p class="original-title" lang="${foreignLang(work.originalTitle)}">${esc(work.originalTitle)}</p>` : ''}
-        <p class="poster-meta">${work.year ?? '연도 미상'} · ${COUNTRY_LABELS[work.country]} · ${TYPE_LABELS[work.type]}</p>
+        ${work.originalTitle ? `<p class="original-title" lang="${foreignLang(work.originalTitle, work.country)}">${esc(work.originalTitle)}</p>` : ''}
+        <p class="poster-meta">${work.year ?? '연도 미상'} · ${countryText(work)} · ${TYPE_LABELS[work.type]}</p>
         <div class="detail-actions">
           <!-- 토글 버튼: 읽어 주는 이름은 고정하고 눌림 여부는 aria-pressed로 알린다 -->
           <button type="button" class="${entry ? 'button-archive' : 'button-primary'}" data-action="save" data-id="${id}"
@@ -253,8 +274,14 @@ function renderDetail(id) {
   });
 }
 
-// 원제의 언어: 가나·한자가 있으면 일본어, 아니면 영어 (읽어 주는 프로그램이 제대로 발음하도록)
-const foreignLang = (text) => (/[\u3040-\u30ff\u4e00-\u9fff]/.test(text) ? 'ja' : 'en');
+// 원제의 언어: 글자 종류와 만든 나라로 정한다 (읽어 주는 프로그램이 제대로 발음하도록)
+function foreignLang(text, country) {
+  if (/[\u0e00-\u0e7f]/.test(text)) return 'th';
+  if (/[\u0900-\u097f]/.test(text)) return 'hi';
+  if (/[\u0c00-\u0c7f]/.test(text)) return 'te';
+  if (/[\u3040-\u30ff\u4e00-\u9fff]/.test(text)) return country === 'CN' ? 'zh' : 'ja';
+  return country === 'FR' ? 'fr' : 'en';
+}
 
 // OST: 곡 정보만 남기고, 듣기는 유튜브 검색으로 연결한다 (사용자가 적은 글자라 esc로 넣는다)
 function ostTrackItem(track, work, { showWork = false, official = null } = {}) {
@@ -312,7 +339,7 @@ function filmFrame(work, entry, frameNumber) {
           <span class="frame-number" aria-hidden="true">FRAME ${frameNumber}</span>
         </div>
         <h3 class="poster-title">${work.title}</h3>
-        <p class="poster-meta">${work.year ?? '연도 미상'} · ${COUNTRY_LABELS[work.country]} · ${TYPE_LABELS[work.type]}</p>
+        <p class="poster-meta">${work.year ?? '연도 미상'} · ${countryText(work)} · ${TYPE_LABELS[work.type]}</p>
       </a>
       <span class="archive-badge status-${entry.status}">${STATUS_LABELS[entry.status]}</span>
       ${entry.status === 'watching' ? `<p class="frame-progress${isStale(entry) ? ' is-stale' : ''}">${progressText(entry)}</p>` : ''}
@@ -409,7 +436,6 @@ function renderSubscriptions() {
 function fillFilterOptions() {
   const unique = (pick) => [...new Set(works.flatMap(pick))].sort((a, b) => a.localeCompare(b, 'ko'));
   const options = {
-    country: unique((work) => [work.country]).map((code) => [code, COUNTRY_LABELS[code]]),
     genre: unique((work) => work.genres).map((value) => [value, value]),
     period: unique((work) => work.periods).map((value) => [value, value]),
     theme: unique((work) => work.themes).map((value) => [value, value]),
@@ -420,7 +446,19 @@ function fillFilterOptions() {
   });
 }
 
+// 국가 버튼: 작품이 있는 나라만, 많은 순서로. 배경이 그 나라인 작품도 센다
+function renderCountryChips() {
+  const counts = {};
+  works.forEach((work) => workCountries(work).forEach((code) => { counts[code] = (counts[code] || 0) + 1; }));
+  const chips = [['', '전체', works.length], ...Object.keys(counts)
+    .sort((a, b) => counts[b] - counts[a] || COUNTRY_LABELS[a].localeCompare(COUNTRY_LABELS[b], 'ko'))
+    .map((code) => [code, COUNTRY_LABELS[code], counts[code]])];
+  document.getElementById('country-chips').innerHTML = chips.map(([code, label, count]) => `
+    <button type="button" class="country-chip" data-country="${code}" aria-pressed="false">${label} <span class="country-count">${count}</span></button>`).join('');
+}
+
 function resetExplore(query = '') {
+  state.filters.country = '';
   state.query = query;
   exploreInput.value = query;
   filterSelects.forEach((select) => {
@@ -492,6 +530,13 @@ document.getElementById('explore-search-form').addEventListener('submit', (event
 
 exploreInput.addEventListener('input', () => {
   state.query = exploreInput.value;
+  renderExplore();
+});
+
+document.getElementById('country-chips').addEventListener('click', (event) => {
+  const chip = event.target.closest('[data-country]');
+  if (!chip) return;
+  state.filters.country = chip.dataset.country;
   renderExplore();
 });
 
@@ -661,5 +706,6 @@ window.addEventListener('hashchange', (event) => {
 });
 
 fillFilterOptions();
+renderCountryChips();
 renderHome();
 route();

@@ -33,4 +33,30 @@ const ids = run("works.map((w) => w.id)");
 assert.strictEqual(new Set(ids).size, ids.length, 'id 중복');
 for (const id of run("collections.flatMap((c) => c.workIds)")) assert.ok(ids.includes(id), `기획전에 없는 id: ${id}`);
 
+// 딱 맞는 작품과 글자만 들어간 작품 (연표까지 합친 전체 목록)
+const all = vm.createContext({});
+for (const file of ['js/data.js', 'js/timeline-data.js', 'js/timeline-merge.js', 'js/search.js']) {
+  vm.runInContext(fs.readFileSync(path.join(__dirname, '..', file), 'utf8'), all);
+}
+const split = (query, filters = {}) => JSON.parse(vm.runInContext(`JSON.stringify((() => {
+  const found = filterWorks(works, ${JSON.stringify(query)}, ${JSON.stringify(filters)});
+  const close = found.filter((w) => isCloseMatch(w, ${JSON.stringify(query)}));
+  return { close: close.map((w) => w.title), loose: found.filter((w) => !close.includes(w)).map((w) => w.title) };
+})())`, all));
+const india = split('인도');
+assert.ok(india.close.includes('라가안') && !india.close.includes('미인도'));
+assert.deepStrictEqual(india.loose, ['미인도']);
+assert.ok(split('길동').loose.includes('쾌도 홍길동'), '단어 중간만 맞아도 사라지지는 않는다');
+assert.strictEqual(split('').loose.length, 0);
+for (const query of ['난노', 'girl from nowhere', 'เด็กใหม่', '태국 학교']) assert.ok(split(query).close.includes('그녀의 이름은 난노'), query);
+
+// 국가: 만든 나라와 배경 나라 어느 쪽으로도 찾는다
+for (const country of ['US', 'KR', 'JP']) assert.ok(split('', { country }).close.includes('파친코 시즌 1'), country);
+assert.ok(split('', { country: 'JP' }).close.includes('쇼군'));
+// 나라 코드에는 모두 이름이 있고, 제목이 겹쳐 연표 정보가 엉뚱한 작품에 붙지 않는다
+assert.ok(vm.runInContext('works.every((w) => workCountries(w).every((code) => COUNTRY_LABELS[code]))', all));
+assert.strictEqual(vm.runInContext("works.filter((w) => w.country !== 'KR' && w.tl).map((w) => w.title).join()", all), '파친코 시즌 1');
+const allTitles = JSON.parse(vm.runInContext('JSON.stringify(works.map((w) => w.title))', all));
+assert.strictEqual(new Set(allTitles).size, allTitles.length, '제목 중복');
+
 console.log('search tests passed');

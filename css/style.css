@@ -1042,3 +1042,12 @@ a {
 .ost-actions .text-button:disabled { color: var(--color-gray); text-decoration: none; cursor: default; }
 .ost-original { display: block; margin-top: 2px; font-size: 13px; font-weight: 400; color: var(--color-gray); }
 .original-title { margin-top: 4px; font-size: 15px; color: var(--color-gray); }
+
+/* 14. 탐색: 국가 버튼, 글자만 들어간 결과 */
+.country-chips { display: flex; gap: 8px; overflow-x: auto; margin-top: 12px; padding: 4px; }
+.country-chip { flex-shrink: 0; padding: 10px 14px; border-radius: 999px; border: 1px solid var(--color-gray); background: transparent; color: var(--color-ivory); font: inherit; font-size: 14px; cursor: pointer; }
+.country-count { font-variant-numeric: tabular-nums; opacity: 0.75; }
+.country-chip[aria-pressed="true"] { background-color: var(--color-accent); border-color: var(--color-accent); color: var(--color-bg); }
+.loose-section { margin-top: 32px; }
+.loose-none { margin-bottom: 6px; }
+.loose-title { margin-bottom: 16px; font-size: 14px; font-weight: 600; color: var(--color-gray); }
