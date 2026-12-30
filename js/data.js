@@ -151,6 +151,14 @@ const works = [
   { id: 'work-264', title: '여의전', originalTitle: '如懿传', englishTitle: 'Ruyi\'s Royal Love in the Palace', tmdbQuery: '如懿传', year: 2018, type: 'drama', media: 'tv', country: 'CN', genres: ['사극', '로맨스'], periods: ['청나라'], themes: ['궁중 문화', '후궁', '결혼'], synopsis: '어린 시절의 정으로 맺어진 건륭제와 여의가 궁 안에서 서서히 멀어져 간다.' },
   { id: 'work-265', title: '장안12시진', originalTitle: '长安十二时辰', englishTitle: 'The Longest Day in Chang\'an', tmdbQuery: '长安十二时辰', year: 2019, type: 'drama', media: 'tv', country: 'CN', searchWords: ['장안십이시진'], genres: ['사극', '스릴러'], periods: ['당나라'], themes: ['수사', '도시', '하루'], synopsis: '등불 축제 날, 사형수 장소경이 하루 안에 장안을 노리는 테러를 막아야 한다.' },
   { id: 'work-266', title: '몽화록', originalTitle: '梦华录', englishTitle: 'A Dream of Splendor', tmdbQuery: '梦华录', year: 2022, type: 'drama', media: 'tv', country: 'CN', genres: ['사극', '로맨스'], periods: ['송나라'], themes: ['찻집', '여성 서사', '우정'], synopsis: '약혼자에게 버림받은 조반아가 친구들과 북송의 수도에서 찻집을 일으킨다.' },
+  // 세계 시대극 더하기 (2026-12-30)
+  { id: 'work-267', title: '녹비홍수', originalTitle: '知否知否应是绿肥红瘦', englishTitle: 'The Story of Minglan', tmdbQuery: '知否知否应是绿肥红瘦', year: 2018, type: 'drama', media: 'tv', country: 'CN', searchWords: ['서녀명란전', '명란전'], genres: ['사극', '로맨스'], periods: ['송나라'], themes: ['가문', '결혼', '여성 서사'], synopsis: '집안에서 눈에 띄지 않게 자란 여섯째 딸 명란이 지혜를 감춘 채 자기 삶을 지켜 간다.' },
+  { id: 'work-268', title: '게이샤의 추억', originalTitle: 'Memoirs of a Geisha', englishTitle: 'Memoirs of a Geisha', year: 2005, type: 'movie', media: 'movie', country: 'US', settings: ['JP'], genres: ['드라마', '로맨스'], periods: ['1920년대', '1930년대', '1940년대'], themes: ['게이샤', '예술', '성장'], synopsis: '교토의 게이샤 집에 팔려 온 소녀 치요가 이름난 게이샤 사유리로 자라난다.' },
+  { id: 'work-269', title: '피키 블라인더스', originalTitle: 'Peaky Blinders', englishTitle: 'Peaky Blinders', year: 2013, type: 'drama', media: 'tv', country: 'GB', genres: ['범죄', '드라마'], periods: ['1910년대', '1920년대', '1930년대'], themes: ['갱단', '가족', '격변기'], synopsis: '제1차 세계대전이 끝난 버밍엄, 토마스 셸비가 가족과 함께 갱단을 키워 간다.' },
+  { id: 'work-270', title: '간디', originalTitle: 'Gandhi', englishTitle: 'Gandhi', year: 1982, type: 'movie', media: 'movie', country: 'GB', settings: ['IN'], genres: ['드라마', '전기'], periods: ['19세기 인도', '20세기 인도'], themes: ['독립운동', '실존 인물', '비폭력'], synopsis: '기차에서 쫓겨난 젊은 변호사 간디가 폭력 없이 인도의 독립을 이끄는 지도자가 된다.' },
+  { id: 'work-271', title: '베르사유', originalTitle: 'Versailles', englishTitle: 'Versailles', year: 2015, type: 'drama', media: 'tv', country: 'FR', searchWords: ['베르사이유'], genres: ['사극', '드라마'], periods: ['17세기 프랑스'], themes: ['왕실', '권력 다툼', '궁전'], synopsis: '젊은 루이 14세가 귀족들을 곁에 묶어 두려고 사냥 별장을 거대한 궁전으로 바꾼다.' },
+  { id: 'work-272', title: '타이타닉', originalTitle: 'Titanic', englishTitle: 'Titanic', year: 1997, type: 'movie', media: 'movie', country: 'US', settingText: '대서양', genres: ['로맨스', '드라마'], periods: ['1910년대'], themes: ['여객선', '첫사랑', '신분'], synopsis: '첫 항해에 나선 타이타닉호에서 삼등실의 화가 잭과 일등실의 로즈가 사랑에 빠진다.' },
+  { id: 'work-273', title: '피아니스트', originalTitle: 'The Pianist', englishTitle: 'The Pianist', year: 2002, type: 'movie', media: 'movie', country: 'FR', settingText: '폴란드', searchWords: ['바르샤바'], genres: ['드라마', '전쟁'], periods: ['1930년대', '1940년대'], themes: ['음악', '제2차 세계대전', '실존 인물'], synopsis: '유대인 피아니스트 스필만이 전쟁으로 무너진 바르샤바에서 홀로 숨어 살아남는다.' },
 ];
 
 // 홈 기획전: 주제 하나로 묶은 큐레이션
@@ -159,7 +167,7 @@ const collections = [
   { id: 'time-travel', title: '시간을 건너는 이야기', description: '과거로, 미래로, 다시 오늘로', workIds: ['work-008', 'work-010', 'work-011', 'work-009', 'work-025', 'work-055', 'work-261'] },
   { id: 'japan-summer', title: '일본 애니메이션의 여름', description: '매미 소리가 들리는 여름 방학', workIds: ['work-008', 'work-017', 'work-018', 'work-019'] },
   { id: 'world-period', title: '나라를 건너는 시대극', description: '인도의 독립운동부터 프랑스의 총사까지', workIds: ['work-027', 'work-033', 'work-036', 'work-039', 'work-046', 'work-049', 'work-051', 'work-054'] },
-  { id: 'chinese-period', title: '자금성에서 장안까지, 중국 시대극', description: '황자들의 다툼과 저잣거리의 찻집', workIds: ['work-261', 'work-262', 'work-263', 'work-264', 'work-038', 'work-265', 'work-266', 'work-037'] },
+  { id: 'chinese-period', title: '자금성에서 장안까지, 중국 시대극', description: '황자들의 다툼과 저잣거리의 찻집', workIds: ['work-261', 'work-262', 'work-267', 'work-263', 'work-264', 'work-038', 'work-265', 'work-266', 'work-037'] },
   { id: 'animation-movies', title: '스크린을 물들인 애니메이션', description: '손그림부터 유화까지, 나라마다 다른 그림', workIds: ['work-065', 'work-095', 'work-125', 'work-121', 'work-123', 'work-122', 'work-114', 'work-085'] },
   { id: 'imagined-adventure', title: '상상이 현실이 되는 모험', description: '공룡이 깨어나고, 게임 속 정글이 집 안으로', workIds: ['work-258', 'work-257', 'work-256', 'work-259', 'work-260', 'work-015', 'work-055'] },
 ];
