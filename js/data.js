@@ -144,14 +144,22 @@ const works = [
   { id: 'work-258', title: '쥬라기 공원', originalTitle: 'Jurassic Park', englishTitle: 'Jurassic Park', year: 1993, type: 'movie', media: 'movie', country: 'US', searchWords: ['주라기 공원', '주라기공원'], genres: ['SF', '모험'], periods: ['현대'], themes: ['공룡', '섬', '복제'], synopsis: '되살린 공룡을 풀어놓은 섬의 테마파크, 개장을 앞두고 울타리의 전기가 끊긴다.' },
   { id: 'work-259', title: '어벤져스', originalTitle: 'The Avengers', englishTitle: 'The Avengers', year: 2012, type: 'movie', media: 'movie', country: 'US', searchWords: ['어벤저스', '마블'], genres: ['액션', 'SF'], periods: ['현대'], themes: ['히어로', '외계인', '팀워크'], synopsis: '지구를 노리는 로키와 외계 군대에 맞서 아이언맨, 토르, 헐크, 캡틴 아메리카가 한 팀으로 모인다.' },
   { id: 'work-260', title: '퍼스트 어벤져', originalTitle: 'Captain America: The First Avenger', englishTitle: 'Captain America: The First Avenger', year: 2011, type: 'movie', media: 'movie', country: 'US', searchWords: ['캡틴 아메리카', '퍼스트 어벤저', '마블'], genres: ['액션', 'SF'], periods: ['1940년대'], themes: ['히어로', '제2차 세계대전', '성장'], synopsis: '제2차 세계대전 중 몸이 약해 입대하지 못하던 청년이 실험에 자원해 캡틴 아메리카가 된다.' },
+  // 중국 시대극 (2026-12-30)
+  { id: 'work-261', title: '보보경심', originalTitle: '步步惊心', englishTitle: 'Scarlet Heart', tmdbQuery: '步步惊心', year: 2011, type: 'drama', media: 'tv', country: 'CN', searchWords: ['보보경심려', '보보경심 려'], genres: ['사극', '로맨스'], periods: ['청나라'], themes: ['시간여행', '황자', '궁중 문화'], synopsis: '현대의 회사원 장효가 강희제 때의 소녀 약희로 깨어나 황자들의 황위 다툼에 휘말린다.' },
+  { id: 'work-262', title: '경경일상', originalTitle: '卿卿日常', englishTitle: 'New Life Begins', tmdbQuery: '卿卿日常', year: 2022, type: 'drama', media: 'tv', country: 'CN', genres: ['사극', '로맨스', '코미디'], periods: ['가상의 중국'], themes: ['결혼', '일상', '음식'], synopsis: '혼인 상대를 뽑는 자리에 온 이미가 신천의 여섯째 소주 윤쟁과 뜻밖의 살림을 꾸려 간다.' },
+  { id: 'work-263', title: '연희공략: 건륭황제의 여인', originalTitle: '延禧攻略', englishTitle: 'Story of Yanxi Palace', tmdbQuery: '延禧攻略', year: 2018, type: 'drama', media: 'tv', country: 'CN', genres: ['사극', '드라마'], periods: ['청나라'], themes: ['궁중 문화', '후궁', '복수'], synopsis: '언니의 죽음에 얽힌 진실을 찾으려 궁녀가 된 위영락이 자금성에서 살아남는다.' },
+  { id: 'work-264', title: '여의전', originalTitle: '如懿传', englishTitle: 'Ruyi\'s Royal Love in the Palace', tmdbQuery: '如懿传', year: 2018, type: 'drama', media: 'tv', country: 'CN', genres: ['사극', '로맨스'], periods: ['청나라'], themes: ['궁중 문화', '후궁', '결혼'], synopsis: '어린 시절의 정으로 맺어진 건륭제와 여의가 궁 안에서 서서히 멀어져 간다.' },
+  { id: 'work-265', title: '장안12시진', originalTitle: '长安十二时辰', englishTitle: 'The Longest Day in Chang\'an', tmdbQuery: '长安十二时辰', year: 2019, type: 'drama', media: 'tv', country: 'CN', searchWords: ['장안십이시진'], genres: ['사극', '스릴러'], periods: ['당나라'], themes: ['수사', '도시', '하루'], synopsis: '등불 축제 날, 사형수 장소경이 하루 안에 장안을 노리는 테러를 막아야 한다.' },
+  { id: 'work-266', title: '몽화록', originalTitle: '梦华录', englishTitle: 'A Dream of Splendor', tmdbQuery: '梦华录', year: 2022, type: 'drama', media: 'tv', country: 'CN', genres: ['사극', '로맨스'], periods: ['송나라'], themes: ['찻집', '여성 서사', '우정'], synopsis: '약혼자에게 버림받은 조반아가 친구들과 북송의 수도에서 찻집을 일으킨다.' },
 ];
 
 // 홈 기획전: 주제 하나로 묶은 큐레이션
 const collections = [
   { id: 'joseon-palace', title: '조선의 궁궐로', description: '왕과 궁중 사람들의 이야기', workIds: ['work-001', 'work-002', 'work-003', 'work-004', 'work-007', 'work-005'] },
-  { id: 'time-travel', title: '시간을 건너는 이야기', description: '과거로, 미래로, 다시 오늘로', workIds: ['work-008', 'work-010', 'work-011', 'work-009', 'work-025', 'work-055'] },
+  { id: 'time-travel', title: '시간을 건너는 이야기', description: '과거로, 미래로, 다시 오늘로', workIds: ['work-008', 'work-010', 'work-011', 'work-009', 'work-025', 'work-055', 'work-261'] },
   { id: 'japan-summer', title: '일본 애니메이션의 여름', description: '매미 소리가 들리는 여름 방학', workIds: ['work-008', 'work-017', 'work-018', 'work-019'] },
   { id: 'world-period', title: '나라를 건너는 시대극', description: '인도의 독립운동부터 프랑스의 총사까지', workIds: ['work-027', 'work-033', 'work-036', 'work-039', 'work-046', 'work-049', 'work-051', 'work-054'] },
+  { id: 'chinese-period', title: '자금성에서 장안까지, 중국 시대극', description: '황자들의 다툼과 저잣거리의 찻집', workIds: ['work-261', 'work-262', 'work-263', 'work-264', 'work-038', 'work-265', 'work-266', 'work-037'] },
   { id: 'animation-movies', title: '스크린을 물들인 애니메이션', description: '손그림부터 유화까지, 나라마다 다른 그림', workIds: ['work-065', 'work-095', 'work-125', 'work-121', 'work-123', 'work-122', 'work-114', 'work-085'] },
   { id: 'imagined-adventure', title: '상상이 현실이 되는 모험', description: '공룡이 깨어나고, 게임 속 정글이 집 안으로', workIds: ['work-258', 'work-257', 'work-256', 'work-259', 'work-260', 'work-015', 'work-055'] },
 ];
