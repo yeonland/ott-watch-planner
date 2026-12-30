@@ -288,6 +288,7 @@ SCENE SIDE는 작품명·장르 중심의 검색을 넘어 **주제와 맥락으
 - [x] OST 기록(곡 정보 + 유튜브 검색 링크), 대표작 7편 공식 OST, 보관함 OST 탭
 - [x] 외국 작품 29편 추가 (2026-12-30): 인도·태국·중국·일본·영국·미국·프랑스 네 편씩과 닥터 후, 원제·영어 제목으로도 검색
 - [x] 검색 결과를 '딱 맞는 작품'과 '글자만 들어간 작품'으로 구분 ('인도' → 라가안 등, 아래에 미인도)
+- [x] 세계 연표 (2026-12-30): 외국 배경 작품 30편을 나라별 줄에 놓고, 고른 해의 세계와 한국 작품을 나란히 보기
 - [x] 탐색 결과를 12편씩 쪽으로 나누고, 글자만 들어간 작품과 불러온 작품은 두 줄로 옆으로 넘기기
 - [x] 나라별 작품을 TMDB에서 불러와 더 보여주기: 국가만 골랐을 때 직접 고른 작품 아래에 표시, 보관하면 작품 정보도 기록에 함께 저장 (시대·소재 태그는 없어서 검색·필터에는 넣지 않음)
 - [ ] **나중에 할 일:** 공식 OST를 더 많은 작품으로 넓히기. 곡이 늘면 탐색 결과에 'OST로 찾음' 표시를 붙여 왜 나왔는지 알려 주기
@@ -322,6 +323,8 @@ ott-watch-planner/
 │   ├── data.js         # 실제 작품 55편 + 시대·소재 태그 + 기획전
 │   ├── timeline-data.js # 연표 작품 450편: 배경 시대·볼 수 있는 곳·방영 정보 (2026-12 기준)
 │   ├── timeline-merge.js # 연표 작품을 카탈로그·기획전에 합침 (같은 제목은 기존 작품에 연결)
+│   ├── world-data.js   # 세계 연표: 작품 속 때와 장소
+│   ├── world.js        # 세계 연표 그래프
 │   ├── timeline.js     # 연표 화면, 봤어요·보관 기록, 상세의 볼 수 있는 곳
 │   ├── search.js       # 제목·태그 검색과 필터
 │   ├── library.js      # 보관·감상·별점·회차 기록(localStorage), 월간 통계, 이어서 볼 작품
@@ -344,7 +347,7 @@ ott-watch-planner/
 
 - **포스터 없이 빠르게 확인:** `index.html`을 브라우저로 엽니다. API 없이 제목 플레이스홀더로 동작합니다.
 - **포스터까지 확인:** [TMDB](https://www.themoviedb.org/settings/api)에서 "API 읽기 액세스 토큰"을 발급한 뒤, Vercel 프로젝트 환경 변수 `TMDB_API_KEY`에 넣고 배포하거나 `vercel dev`로 실행합니다(로컬은 `.env.local`에 `TMDB_API_KEY=...`).
-- **테스트:** `node tests/search.test.js`, `node tests/library.test.js`, `node tests/subscriptions.test.js`, `node tests/timeline.test.js`, `node tests/sync.test.js`, `node tests/ost.test.js`, `node tests/discover.test.js`
+- **테스트:** `node tests/search.test.js`, `node tests/library.test.js`, `node tests/subscriptions.test.js`, `node tests/timeline.test.js`, `node tests/sync.test.js`, `node tests/ost.test.js`, `node tests/discover.test.js`, `node tests/world.test.js`
 
 로그인 없이도 모든 기능이 동작하며, 이때 기록은 현재 브라우저에만 저장됩니다.
 

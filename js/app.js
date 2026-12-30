@@ -1,4 +1,4 @@
-const state = { query: '', routeQuery: null, page: 1, filters: { country: '', genre: '', period: '', theme: '' }, archiveFilter: 'all', lastHash: null, collectionIndex: 0 };
+const state = { query: '', routeQuery: null, page: 1, filters: { country: '', genre: '', period: '', theme: '' }, archiveFilter: 'all', lastHash: null, worldView: false, collectionIndex: 0 };
 
 const exploreInput = document.getElementById('explore-search');
 const resultList = document.getElementById('explore-results');
@@ -305,6 +305,7 @@ function renderDetail(id) {
     <section class="detail-section">
       <h2 class="section-title">소개${work.loaded ? ' <span class="poster-meta">TMDB 제공</span>' : ''}</h2>
       <p class="detail-text">${esc(work.synopsis || '아직 한국어 소개가 없어요.')}</p>
+      ${worldLink(work)}
     </section>
     <section class="detail-section" id="detail-overview" hidden>
       <h2 class="section-title">줄거리 <span class="poster-meta">TMDB 제공</span></h2>
@@ -540,7 +541,8 @@ function renderCurrent() {
   if (view === 'archive') renderArchive();
   if (view === 'detail') renderDetail(id);
   if (view === 'my') renderMy();
-  if (view === 'timeline') renderTimeline();
+  if (view === 'timeline' && state.worldView) renderWorld();
+  else if (view === 'timeline') renderTimeline();
 }
 
 function route() {
@@ -567,7 +569,16 @@ function route() {
   }
   // 상세의 '연표에서 보기'는 그 작품의 시대 탭을 열어 준다
   if (view === 'timeline') {
-    const tab = new URLSearchParams(queryString).get('tab');
+    const params = new URLSearchParams(queryString);
+    state.worldView = params.get('view') === 'world';
+    if (state.worldView && /^-?\d{1,4}$/.test(params.get('year') ?? '')) world.year = Number(params.get('year'));
+    document.getElementById('world-view').hidden = !state.worldView;
+    document.getElementById('korea-view').hidden = state.worldView;
+    [['tl-to-korea', !state.worldView], ['tl-to-world', state.worldView]].forEach(([id, current]) => {
+      if (current) document.getElementById(id).setAttribute('aria-current', 'page');
+      else document.getElementById(id).removeAttribute('aria-current');
+    });
+    const tab = params.get('tab');
     if (tab && TABS.some((t) => t.id === tab)) {
       tl.tab = tab;
       tl.q = '';
@@ -575,6 +586,7 @@ function route() {
     }
   }
   renderCurrent();
+  if (view === 'timeline' && state.worldView) centerWorld();
   window.scrollTo(0, 0);
 }
 
