@@ -52,6 +52,8 @@ for (const query of ['난노', 'girl from nowhere', 'เด็กใหม่', 
 
 for (const query of ['닥터후', '닥터 후', 'doctor who', '영국 시간여행']) assert.ok(split(query).close.includes('닥터 후'), query);
 
+assert.ok(split('로마').close.includes('글래디에이터'));
+
 // 국가: 만든 나라와 배경 나라 어느 쪽으로도 찾는다
 for (const country of ['US', 'KR', 'JP']) assert.ok(split('', { country }).close.includes('파친코 시즌 1'), country);
 assert.ok(split('', { country: 'JP' }).close.includes('쇼군'));

@@ -9,8 +9,10 @@ const filterSelects = document.querySelectorAll('[data-filter]');
 const findWork = (id) => works.find((work) => work.id === id) ?? findLoadedWork(id);
 
 // 만든 나라와 배경이 다르면 함께 적는다: '미국(배경 일본)'
-const countryText = (work) => COUNTRY_LABELS[work.country]
-  + (work.settings ? `(배경 ${work.settings.map((code) => COUNTRY_LABELS[code]).join('·')})` : '');
+function countryText(work) {
+  const setting = work.settingText ?? work.settings?.map((code) => COUNTRY_LABELS[code]).join('·');
+  return COUNTRY_LABELS[work.country] + (setting ? `(배경 ${setting})` : '');
+}
 
 // ---------- TMDB 포스터·줄거리 (API를 못 쓰면 null을 돌려주고 제목 플레이스홀더를 유지) ----------
 const tmdbCache = new Map();
