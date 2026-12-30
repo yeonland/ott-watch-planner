@@ -52,7 +52,15 @@ for (const query of ['난노', 'girl from nowhere', 'เด็กใหม่', 
 
 for (const query of ['닥터후', '닥터 후', 'doctor who', '영국 시간여행']) assert.ok(split(query).close.includes('닥터 후'), query);
 
-assert.ok(split('로마').close.includes('글래디에이터'));
+for (const query of ['로마', '고대 로마', '이탈리아']) assert.ok(split(query).close.includes('글래디에이터'), query);
+assert.ok(split('폴리네시아').loose.concat(split('폴리네시아').close).includes('모아나'));
+
+// 쪽 나누기: 12편씩, 범위를 벗어난 번호는 가까운 쪽
+const page = (count, number) => { const p = run(`pageOf(Array.from({ length: ${count} }, (_, i) => i), ${number})`); return [p.items[0] ?? null, p.items.length, p.current, p.total]; };
+assert.deepStrictEqual(page(25, 3), [24, 1, 3, 3]);
+assert.deepStrictEqual(page(25, 9), [24, 1, 3, 3]);
+assert.deepStrictEqual(page(12, 0), [0, 12, 1, 1]);
+assert.deepStrictEqual(page(0, 1), [null, 0, 1, 1]);
 
 // 국가: 만든 나라와 배경 나라 어느 쪽으로도 찾는다
 for (const country of ['US', 'KR', 'JP']) assert.ok(split('', { country }).close.includes('파친코 시즌 1'), country);

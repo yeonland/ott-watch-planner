@@ -1,4 +1,4 @@
-const state = { query: '', filters: { country: '', genre: '', period: '', theme: '' }, archiveFilter: 'all', lastHash: null, collectionIndex: 0 };
+const state = { query: '', routeQuery: null, page: 1, filters: { country: '', genre: '', period: '', theme: '' }, archiveFilter: 'all', lastHash: null, collectionIndex: 0 };
 
 const exploreInput = document.getElementById('explore-search');
 const resultList = document.getElementById('explore-results');
@@ -190,7 +190,13 @@ function renderExplore() {
   const loose = results.filter((work) => !close.includes(work));
 
   resultCount.textContent = `${active.length ? `${active.join(' · ')} — ` : ''}${close.length}편`;
-  resultList.innerHTML = close.map((work) => posterCard(work)).join('');
+  const { items, current, total } = pageOf(close, state.page);
+  state.page = current;
+  resultList.innerHTML = items.map((work) => posterCard(work)).join('');
+  document.getElementById('pager').hidden = total === 1;
+  document.getElementById('page-number').textContent = `${current} / ${total}`;
+  document.getElementById('page-prev').setAttribute('aria-disabled', String(current === 1));
+  document.getElementById('page-next').setAttribute('aria-disabled', String(current === total));
   emptyState.hidden = results.length > 0;
   fillPosters(resultList);
 
@@ -199,13 +205,36 @@ function renderExplore() {
   document.getElementById('loose-none').hidden = close.length > 0;
   document.getElementById('loose-title').textContent = `'${query}' 글자가 들어간 작품 ${loose.length}편`;
   const looseList = document.getElementById('loose-results');
-  looseList.innerHTML = loose.map((work) => posterCard(work)).join('');
+  fillStrip(looseList, loose);
   fillPosters(looseList);
 
   document.querySelectorAll('[data-country]').forEach((chip) => {
     chip.setAttribute('aria-pressed', String(chip.dataset.country === country));
   });
   renderMore();
+}
+
+// 두 줄로 놓고 옆으로 넘기는 목록. 세 편까지는 한 줄로 둔다
+function fillStrip(list, items) {
+  const left = list.scrollLeft; // 보관 버튼을 눌러 다시 그려도 보던 자리를 지킨다
+  list.innerHTML = items.map((work) => posterCard(work)).join('');
+  list.classList.toggle('is-short', items.length <= 3);
+  list.scrollLeft = left;
+}
+
+// 탐색 조건이 바뀌면 첫 쪽부터 다시 보여준다
+function restartExplore() {
+  state.page = 1;
+  document.getElementById('loose-results').scrollLeft = 0;
+  document.getElementById('more-results').scrollLeft = 0;
+  renderExplore();
+}
+
+function movePage(step) {
+  const before = state.page;
+  state.page += step;
+  renderExplore();
+  if (state.page !== before) document.querySelector('.result-bar').scrollIntoView();
 }
 
 // 국가만 골랐을 때 TMDB에서 불러온 작품을 직접 고른 작품 아래에 붙인다 (시대·소재 태그가 없어 검색·필터에는 넣지 않는다)
@@ -218,7 +247,7 @@ function renderMore() {
   const loading = more.status === 'loading';
   document.getElementById('more-title').textContent = `더 많은 ${COUNTRY_LABELS[country]} 작품`;
   const list = document.getElementById('more-results');
-  list.innerHTML = more.ids.map((id) => posterCard(findWork(id))).join('');
+  fillStrip(list, more.ids.map(findWork));
   fillPosters(list);
   document.getElementById('more-status').textContent = loading ? '불러오는 중이에요.'
     : more.status === 'error' ? '지금은 불러오지 못했어요. 잠시 뒤에 다시 눌러 주세요.'
@@ -484,6 +513,7 @@ function renderCountryChips() {
 
 function resetExplore(query = '') {
   state.filters.country = '';
+  state.page = 1;
   state.query = query;
   exploreInput.value = query;
   filterSelects.forEach((select) => {
@@ -530,7 +560,10 @@ function route() {
   if (view === 'explore') {
     const query = new URLSearchParams(queryString).get('q');
     // 주제·홈 검색으로 들어오면 새 탐색으로 시작하고, 메뉴로 들어오면 이전 조건을 유지한다
-    if (query !== null) resetExplore(query);
+    // 작품을 보고 뒤로 왔을 때도 고른 국가와 보던 쪽을 그대로 둔다
+    const returned = state.lastHash?.startsWith('#/work/') && query === state.routeQuery;
+    if (query !== null && !returned) resetExplore(query);
+    state.routeQuery = query;
   }
   // 상세의 '연표에서 보기'는 그 작품의 시대 탭을 열어 준다
   if (view === 'timeline') {
@@ -555,33 +588,43 @@ document.getElementById('explore-search-form').addEventListener('submit', (event
 
 exploreInput.addEventListener('input', () => {
   state.query = exploreInput.value;
-  renderExplore();
+  restartExplore();
 });
 
 document.getElementById('country-chips').addEventListener('click', (event) => {
   const chip = event.target.closest('[data-country]');
   if (!chip) return;
   state.filters.country = chip.dataset.country;
-  renderExplore();
+  restartExplore();
 });
 
+document.getElementById('page-prev').addEventListener('click', () => movePage(-1));
+document.getElementById('page-next').addEventListener('click', () => movePage(1));
+
 document.getElementById('more-button').addEventListener('click', async () => {
-  const loading = loadMore(state.filters.country);
+  const country = state.filters.country;
+  const before = moreByCountry[country]?.ids.length ?? 0;
+  const loading = loadMore(country);
   renderMore();
   await loading;
-  if (parseRoute().view === 'explore') renderMore();
+  if (parseRoute().view !== 'explore' || state.filters.country !== country) return;
+  renderMore();
+  // 새로 불러온 첫 작품이 보이도록 옆으로 넘긴다
+  const list = document.getElementById('more-results');
+  const first = list.children[before];
+  if (before && first) list.scrollLeft = first.offsetLeft - list.children[0].offsetLeft;
 });
 
 filterSelects.forEach((select) => {
   select.addEventListener('change', () => {
     state.filters[select.dataset.filter] = select.value;
-    renderExplore();
+    restartExplore();
   });
 });
 
 document.getElementById('reset-filters').addEventListener('click', () => {
   resetExplore();
-  renderExplore();
+  restartExplore();
 });
 
 document.querySelectorAll('[data-archive-filter]').forEach((tab) => {
