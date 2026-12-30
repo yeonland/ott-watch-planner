@@ -17,7 +17,7 @@ const tmdbCache = new Map();
 
 function getTmdb(work) {
   if (!tmdbCache.has(work.id)) {
-    const params = new URLSearchParams({ type: work.media, query: work.englishTitle ?? work.title, year: work.year });
+    const params = new URLSearchParams({ type: work.media, query: work.tmdbQuery ?? work.englishTitle ?? work.title, year: work.year });
     tmdbCache.set(work.id, fetch(`/api/tmdb?${params}`)
       .then((response) => (response.ok ? response.json() : null))
       .catch(() => null));

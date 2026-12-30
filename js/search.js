@@ -8,7 +8,8 @@ function workCountries(work) {
 
 function workKeywords(work) {
   const ost = typeof officialOstKeywords === 'function' ? officialOstKeywords(work) : [];
-  return [work.title, work.originalTitle, work.englishTitle, ...workCountries(work).map((code) => COUNTRY_LABELS[code]), TYPE_LABELS[work.type],
+  const compactTitle = work.title.replace(/\s+/g, ''); // '닥터후'로 쳐도 '닥터 후'를 찾는다
+  return [work.title, compactTitle, work.originalTitle, work.englishTitle, ...workCountries(work).map((code) => COUNTRY_LABELS[code]), TYPE_LABELS[work.type],
     ...work.genres, ...work.periods, ...work.themes, ...ost]
     .filter(Boolean)
     .map((keyword) => keyword.toLowerCase());

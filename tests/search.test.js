@@ -50,6 +50,8 @@ assert.ok(split('길동').loose.includes('쾌도 홍길동'), '단어 중간만 
 assert.strictEqual(split('').loose.length, 0);
 for (const query of ['난노', 'girl from nowhere', 'เด็กใหม่', '태국 학교']) assert.ok(split(query).close.includes('그녀의 이름은 난노'), query);
 
+for (const query of ['닥터후', '닥터 후', 'doctor who', '영국 시간여행']) assert.ok(split(query).close.includes('닥터 후'), query);
+
 // 국가: 만든 나라와 배경 나라 어느 쪽으로도 찾는다
 for (const country of ['US', 'KR', 'JP']) assert.ok(split('', { country }).close.includes('파친코 시즌 1'), country);
 assert.ok(split('', { country: 'JP' }).close.includes('쇼군'));

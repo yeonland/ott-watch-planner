@@ -2,7 +2,7 @@
 // 포스터·공식 줄거리는 TMDB에서 받아온다 (media: TMDB 검색 구분, movie | tv)
 // originalTitle: 외국 작품의 원제. 상세에 함께 보여주고 검색에도 쓴다
 // country: 만든 나라, settings: 이야기의 배경 나라 (만든 나라와 다를 때만 적는다. 예: 쇼군 = 미국 제작, 일본 배경)
-// englishTitle: 영어로도 검색되게 하고, TMDB에서 포스터를 찾을 때 쓴다
+// englishTitle: 영어로도 검색되게 하고, TMDB에서 포스터를 찾을 때 쓴다. 다른 작품이 잡히면 tmdbQuery를 따로 적는다 (Hero → 마지막 액션 히어로)
 const COUNTRY_LABELS = { KR: '한국', JP: '일본', US: '미국', GB: '영국', CN: '중국', IN: '인도', TH: '태국', FR: '프랑스' };
 const TYPE_LABELS = { movie: '영화', drama: '드라마', animation: '애니메이션', series: '영상 시리즈' };
 
@@ -43,7 +43,7 @@ const works = [
   { id: 'work-033', title: '수리요타이', originalTitle: 'สุริโยไท', englishTitle: 'The Legend of Suriyothai', year: 2001, type: 'movie', media: 'movie', country: 'TH', genres: ['사극', '전쟁'], periods: ['아유타야 왕조'], themes: ['궁중 문화', '왕비'], synopsis: '16세기 아유타야, 내분과 버마의 침공 속에서 나라를 지키려 한 왕비 수리요타이의 일생.' },
   { id: 'work-034', title: '배드 지니어스', originalTitle: 'ฉลาดเกมส์โกง', englishTitle: 'Bad Genius', year: 2017, type: 'movie', media: 'movie', country: 'TH', genres: ['스릴러', '드라마'], periods: ['현대'], themes: ['학교', '시험'], synopsis: '천재 소녀가 친구들의 시험을 돕다가 국제 시험을 무대로 한 거대한 커닝 작전에 뛰어든다.' },
   { id: 'work-035', title: '패왕별희', originalTitle: '霸王別姬', englishTitle: 'Farewell My Concubine', year: 1993, type: 'movie', media: 'movie', country: 'CN', genres: ['사극', '드라마'], periods: ['20세기 중국'], themes: ['경극', '격변기'], synopsis: '경극 학교에서 함께 자란 두 배우의 삶이 격변하는 20세기 중국의 역사와 얽힌다.' },
-  { id: 'work-036', title: '영웅: 천하의 시작', originalTitle: '英雄', englishTitle: 'Hero', year: 2002, type: 'movie', media: 'movie', country: 'CN', genres: ['사극', '무협'], periods: ['중국 전국시대'], themes: ['암살', '권력 다툼'], synopsis: '천하 통일을 앞둔 진나라 왕 앞에서 이름 없는 무사가 자객들을 물리친 이야기를 들려준다.' },
+  { id: 'work-036', title: '영웅: 천하의 시작', originalTitle: '英雄', englishTitle: 'Hero', tmdbQuery: '英雄', year: 2002, type: 'movie', media: 'movie', country: 'CN', genres: ['사극', '무협'], periods: ['중국 전국시대'], themes: ['암살', '권력 다툼'], synopsis: '천하 통일을 앞둔 진나라 왕 앞에서 이름 없는 무사가 자객들을 물리친 이야기를 들려준다.' },
   { id: 'work-037', title: '랑야방: 권력의 기록', originalTitle: '琅琊榜', englishTitle: 'Nirvana in Fire', year: 2015, type: 'drama', media: 'tv', country: 'CN', genres: ['사극', '드라마'], periods: ['가상의 중국'], themes: ['권력 다툼', '복수'], synopsis: '누명을 쓰고 가문을 잃은 장수가 책사 매장소가 되어 수도로 돌아와 진실을 밝히려 한다.' },
   { id: 'work-038', title: '옹정황제의 여인', originalTitle: '甄嬛傳', englishTitle: 'Empresses in the Palace', year: 2011, type: 'drama', media: 'tv', country: 'CN', genres: ['사극', '드라마'], periods: ['청나라'], themes: ['궁중 문화', '후궁'], synopsis: '옹정제의 후궁으로 들어간 견환이 암투로 가득한 궁에서 살아남는 법을 배워 간다.' },
   { id: 'work-039', title: '7인의 사무라이', originalTitle: '七人の侍', englishTitle: 'Seven Samurai', year: 1954, type: 'movie', media: 'movie', country: 'JP', genres: ['사극', '액션'], periods: ['일본 전국시대'], themes: ['사무라이', '의리'], synopsis: '도적 떼에 시달리던 마을 사람들이 마을을 지켜 줄 사무라이 일곱 명을 모은다.' },
@@ -62,12 +62,13 @@ const works = [
   { id: 'work-052', title: '여왕 마고', originalTitle: 'La Reine Margot', englishTitle: 'Queen Margot', year: 1994, type: 'movie', media: 'movie', country: 'FR', genres: ['사극', '드라마'], periods: ['16세기 프랑스'], themes: ['궁중 문화', '종교 전쟁'], synopsis: '1572년, 신교와 구교를 화해시키려던 마고의 결혼식이 대학살로 이어진다.' },
   { id: 'work-053', title: '시라노', originalTitle: 'Cyrano de Bergerac', englishTitle: 'Cyrano de Bergerac', year: 1990, type: 'movie', media: 'movie', country: 'FR', genres: ['사극', '로맨스'], periods: ['17세기 프랑스'], themes: ['편지', '희곡 원작'], synopsis: '큰 코 때문에 고백하지 못한 검객 시인 시라노가 다른 남자의 이름으로 연애편지를 써 준다.' },
   { id: 'work-054', title: '삼총사 파트1: 달타냥', originalTitle: 'Les Trois Mousquetaires : D\'Artagnan', englishTitle: 'The Three Musketeers: D\'Artagnan', year: 2023, type: 'movie', media: 'movie', country: 'FR', genres: ['사극', '액션'], periods: ['17세기 프랑스'], themes: ['검술', '소설 원작'], synopsis: '1627년, 총사가 되려고 파리로 온 청년 달타냥이 삼총사를 만나 왕국의 음모에 휘말린다.' },
+  { id: 'work-055', title: '닥터 후', originalTitle: 'Doctor Who', englishTitle: 'Doctor Who', year: 2005, type: 'drama', media: 'tv', country: 'GB', genres: ['SF', '모험'], periods: ['현대', '미래'], themes: ['시간여행', '외계인'], synopsis: '타임로드 닥터가 파란 전화 부스 모양의 우주선 타디스를 타고 동료와 함께 시간과 공간을 넘나든다.' },
 ];
 
 // 홈 기획전: 주제 하나로 묶은 큐레이션
 const collections = [
   { id: 'joseon-palace', title: '조선의 궁궐로', description: '왕과 궁중 사람들의 이야기', workIds: ['work-001', 'work-002', 'work-003', 'work-004', 'work-007', 'work-005'] },
-  { id: 'time-travel', title: '시간을 건너는 이야기', description: '과거로, 미래로, 다시 오늘로', workIds: ['work-008', 'work-010', 'work-011', 'work-009', 'work-025'] },
+  { id: 'time-travel', title: '시간을 건너는 이야기', description: '과거로, 미래로, 다시 오늘로', workIds: ['work-008', 'work-010', 'work-011', 'work-009', 'work-025', 'work-055'] },
   { id: 'japan-summer', title: '일본 애니메이션의 여름', description: '매미 소리가 들리는 여름 방학', workIds: ['work-008', 'work-017', 'work-018', 'work-019'] },
   { id: 'world-period', title: '나라를 건너는 시대극', description: '인도의 독립운동부터 프랑스의 총사까지', workIds: ['work-027', 'work-033', 'work-036', 'work-039', 'work-046', 'work-049', 'work-051', 'work-054'] },
 ];
