@@ -1,4 +1,4 @@
-// 사용자 기록: { [workId]: { status, savedAt, watchedAt?, rating?, episode?, episodeAt? } } — 작품 데이터와 분리해 id로 연결한다
+// 사용자 기록: { [workId]: { status, savedAt, watchedAt?, rating?, episode?, episodeAt?, work? } } — 작품 데이터와 분리해 id로 연결한다
 // episode는 '몇 화까지 봤는지' 마지막 지점 하나만, episodeAt은 그 숫자를 마지막으로 바꾼 날 (회차별 기록은 두지 않는다)
 // status: want(보고 싶어요) | watching(시청 중) | watched(감상 완료), 날짜는 'YYYY-MM-DD'
 // localStorage는 이 브라우저에만 저장되고, 막혀 있으면(사생활 보호 모드 등) 이번 방문 동안만 유지된다
@@ -25,6 +25,9 @@ function saveLibrary() {
   if (typeof onRecordsSaved === 'function') onRecordsSaved();
 }
 
+// 불러온 작품은 데이터 파일에 없으므로 작품 정보(work)도 기록에 함께 남긴다 (js/discover.js)
+const workInfo = (id) => (typeof loadedWorkInfo === 'function' ? loadedWorkInfo(id) : {});
+
 // 사용자 기기 기준 날짜 (sv-SE 형식이 YYYY-MM-DD)
 function today() {
   return new Date().toLocaleDateString('sv-SE');
@@ -33,7 +36,7 @@ function today() {
 // 보관하기 ↔ 보관 취소 (책갈피 버튼)
 function toggleSaved(id) {
   if (library[id]) delete library[id];
-  else library[id] = { status: 'want', savedAt: today() };
+  else library[id] = { status: 'want', savedAt: today(), ...workInfo(id) };
   saveLibrary();
 }
 
@@ -41,7 +44,7 @@ function toggleSaved(id) {
 // watchedAt은 월간 통계용: 감상 완료로 바꾼 날을 기록하고, 다른 상태로 되돌리면 지운다
 function setStatus(id, status) {
   if (!STATUSES.includes(status)) return;
-  const entry = { savedAt: today(), ...library[id], status };
+  const entry = { savedAt: today(), ...workInfo(id), ...library[id], status };
   if (status !== 'watched') delete entry.watchedAt;
   else if (library[id]?.status !== 'watched') entry.watchedAt = today();
   library[id] = entry;

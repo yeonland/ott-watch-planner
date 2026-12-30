@@ -1051,3 +1051,6 @@ a {
 .loose-section { margin-top: 32px; }
 .loose-none { margin-bottom: 6px; }
 .loose-title { margin-bottom: 16px; font-size: 14px; font-weight: 600; color: var(--color-gray); }
+.more-results:not(:empty) { margin: 16px 0; }
+.more-button { margin-top: 12px; }
+.more-button[aria-disabled="true"] { opacity: 0.6; }

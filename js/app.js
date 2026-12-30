@@ -6,7 +6,7 @@ const resultCount = document.getElementById('result-count');
 const emptyState = document.getElementById('explore-empty');
 const filterSelects = document.querySelectorAll('[data-filter]');
 
-const findWork = (id) => works.find((work) => work.id === id);
+const findWork = (id) => works.find((work) => work.id === id) ?? findLoadedWork(id);
 
 // 만든 나라와 배경이 다르면 함께 적는다: '미국(배경 일본)'
 const countryText = (work) => COUNTRY_LABELS[work.country]
@@ -16,6 +16,7 @@ const countryText = (work) => COUNTRY_LABELS[work.country]
 const tmdbCache = new Map();
 
 function getTmdb(work) {
+  if (work.loaded) return Promise.resolve({ posterUrl: work.posterUrl }); // 불러올 때 이미 받아 둔 포스터
   if (!tmdbCache.has(work.id)) {
     const params = new URLSearchParams({ type: work.media, query: work.tmdbQuery ?? work.englishTitle ?? work.title, year: work.year });
     tmdbCache.set(work.id, fetch(`/api/tmdb?${params}`)
@@ -44,7 +45,7 @@ function saveToggle(work) {
   const saved = Boolean(library[work.id]);
   return `
     <button type="button" class="save-toggle" data-action="save" data-id="${work.id}"
-      aria-pressed="${saved}" aria-label="${work.title} 보관하기">
+      aria-pressed="${saved}" aria-label="${esc(work.title)} 보관하기">
       <i class="${saved ? 'fas' : 'far'} fa-bookmark" aria-hidden="true"></i>
     </button>`;
 }
@@ -54,8 +55,8 @@ function posterCard(work) {
     <li class="poster-item">
       ${saveToggle(work)}
       <a class="poster-card" href="#/work/${work.id}">
-        <div class="poster" data-poster="${work.id}"><span class="poster-fallback">${work.title}</span></div>
-        <h3 class="poster-title">${work.title}</h3>
+        <div class="poster" data-poster="${work.id}"><span class="poster-fallback">${esc(work.title)}</span></div>
+        <h3 class="poster-title">${esc(work.title)}</h3>
         <p class="poster-meta">${work.year ?? '연도 미상'} · ${countryText(work)} · ${TYPE_LABELS[work.type]}</p>
       </a>
     </li>`;
@@ -74,11 +75,11 @@ function renderHome() {
     <div class="poster-item today-pick-poster">
       ${saveToggle(work)}
       <a href="#/work/${work.id}" tabindex="-1" aria-hidden="true">
-        <div class="poster" data-poster="${work.id}"><span class="poster-fallback">${work.title}</span></div>
+        <div class="poster" data-poster="${work.id}"><span class="poster-fallback">${esc(work.title)}</span></div>
       </a>
     </div>
     <div>
-      <h3 class="today-pick-title"><a href="#/work/${work.id}">${work.title}</a></h3>
+      <h3 class="today-pick-title"><a href="#/work/${work.id}">${esc(work.title)}</a></h3>
       <p class="poster-meta">${work.year ?? '연도 미상'} · ${countryText(work)} · ${TYPE_LABELS[work.type]}</p>
       <p class="today-pick-text">${work.synopsis}</p>
     </div>`;
@@ -117,7 +118,7 @@ const isStale = (entry) => daysBetween(entry.episodeAt || entry.savedAt, today()
 const hasEpisodes = (work) => work.media === 'tv';
 
 function renderContinue() {
-  const items = continueWatching(works);
+  const items = continueWatching(allWorks());
   document.getElementById('continue-section').hidden = items.length === 0;
   const list = document.getElementById('continue-list');
   list.innerHTML = items.map(({ id, entry }) => {
@@ -125,8 +126,8 @@ function renderContinue() {
     return `
     <li class="poster-item">
       <a class="poster-card" href="#/work/${work.id}">
-        <div class="poster" data-poster="${work.id}"><span class="poster-fallback">${work.title}</span></div>
-        <h3 class="poster-title">${work.title}</h3>
+        <div class="poster" data-poster="${work.id}"><span class="poster-fallback">${esc(work.title)}</span></div>
+        <h3 class="poster-title">${esc(work.title)}</h3>
         <p class="poster-meta progress-meta${isStale(entry) ? ' is-stale' : ''}">${progressText(entry)}</p>
       </a>
     </li>`;
@@ -202,6 +203,28 @@ function renderExplore() {
   document.querySelectorAll('[data-country]').forEach((chip) => {
     chip.setAttribute('aria-pressed', String(chip.dataset.country === country));
   });
+  renderMore();
+}
+
+// 국가만 골랐을 때 TMDB에서 불러온 작품을 직접 고른 작품 아래에 붙인다 (시대·소재 태그가 없어 검색·필터에는 넣지 않는다)
+function renderMore() {
+  const country = state.filters.country;
+  const plain = country && !state.query.trim() && [...filterSelects].every((select) => !select.value);
+  document.getElementById('more-section').hidden = !plain;
+  if (!plain) return;
+  const more = moreByCountry[country] ?? { ids: [], hasMore: true, status: 'idle' };
+  const loading = more.status === 'loading';
+  document.getElementById('more-title').textContent = `더 많은 ${COUNTRY_LABELS[country]} 작품`;
+  const list = document.getElementById('more-results');
+  list.innerHTML = more.ids.map((id) => posterCard(findWork(id))).join('');
+  fillPosters(list);
+  document.getElementById('more-status').textContent = loading ? '불러오는 중이에요.'
+    : more.status === 'error' ? '지금은 불러오지 못했어요. 잠시 뒤에 다시 눌러 주세요.'
+      : more.ids.length ? `${more.ids.length}편 불러왔어요.${more.hasMore ? '' : ' 여기까지예요.'}` : '';
+  const button = document.getElementById('more-button');
+  button.hidden = !more.hasMore;
+  button.setAttribute('aria-disabled', String(loading));
+  button.textContent = more.ids.length ? '더 보기' : '불러오기';
 }
 
 const STATUS_LABELS = { want: '보고 싶어요', watching: '시청 중', watched: '감상 완료' };
@@ -218,10 +241,10 @@ function renderDetail(id) {
 
   container.innerHTML = `
     <div class="detail-hero">
-      <div class="poster" data-poster="${id}"><span class="poster-fallback">${work.title}</span></div>
+      <div class="poster" data-poster="${id}"><span class="poster-fallback">${esc(work.title)}</span></div>
       <div class="detail-info">
         ${entry ? `<span class="archive-badge status-${entry.status}">보관됨 · ${STATUS_LABELS[entry.status]}</span>` : ''}
-        <h1 class="page-title" tabindex="-1">${work.title}</h1>
+        <h1 class="page-title" tabindex="-1">${esc(work.title)}</h1>
         ${work.originalTitle ? `<p class="original-title" lang="${foreignLang(work.originalTitle, work.country)}">${esc(work.originalTitle)}</p>` : ''}
         <p class="poster-meta">${work.year ?? '연도 미상'} · ${countryText(work)} · ${TYPE_LABELS[work.type]}</p>
         <div class="detail-actions">
@@ -249,19 +272,19 @@ function renderDetail(id) {
       </div>
     </div>
     <section class="detail-section">
-      <h2 class="section-title">소개</h2>
-      <p class="detail-text">${work.synopsis}</p>
+      <h2 class="section-title">소개${work.loaded ? ' <span class="poster-meta">TMDB 제공</span>' : ''}</h2>
+      <p class="detail-text">${esc(work.synopsis || '아직 한국어 소개가 없어요.')}</p>
     </section>
     <section class="detail-section" id="detail-overview" hidden>
       <h2 class="section-title">줄거리 <span class="poster-meta">TMDB 제공</span></h2>
       <p class="detail-text"></p>
     </section>
     ${watchSection(work)}
-    ${ostSection(work)}
-    <section class="detail-section">
+    ${work.loaded && !entry ? '' : ostSection(work)}
+    <section class="detail-section"${tags.length ? '' : ' hidden'}>
       <h2 class="section-title">태그</h2>
       <ul class="topic-list">
-        ${tags.map((tag) => `<li><a class="topic-chip" href="#/explore?q=${encodeURIComponent(tag)}">${tag}</a></li>`).join('')}
+        ${tags.map((tag) => `<li><a class="topic-chip" href="#/explore?q=${encodeURIComponent(tag)}">${esc(tag)}</a></li>`).join('')}
       </ul>
     </section>`;
 
@@ -335,16 +358,16 @@ function filmFrame(work, entry, frameNumber) {
     <li class="film-frame">
       <a class="poster-card" href="#/work/${work.id}">
         <div class="film-strip">
-          <div class="poster" data-poster="${work.id}"><span class="poster-fallback">${work.title}</span></div>
+          <div class="poster" data-poster="${work.id}"><span class="poster-fallback">${esc(work.title)}</span></div>
           <span class="frame-number" aria-hidden="true">FRAME ${frameNumber}</span>
         </div>
-        <h3 class="poster-title">${work.title}</h3>
+        <h3 class="poster-title">${esc(work.title)}</h3>
         <p class="poster-meta">${work.year ?? '연도 미상'} · ${countryText(work)} · ${TYPE_LABELS[work.type]}</p>
       </a>
       <span class="archive-badge status-${entry.status}">${STATUS_LABELS[entry.status]}</span>
       ${entry.status === 'watching' ? `<p class="frame-progress${isStale(entry) ? ' is-stale' : ''}">${progressText(entry)}</p>` : ''}
       <div class="archive-actions">
-        <label class="visually-hidden" for="status-${work.id}">${work.title} 감상 상태</label>
+        <label class="visually-hidden" for="status-${work.id}">${esc(work.title)} 감상 상태</label>
         <select id="status-${work.id}" class="status-select" data-status-for="${work.id}">
           ${STATUSES.map((status) => `<option value="${status}"${status === entry.status ? ' selected' : ''}>${STATUS_LABELS[status]}</option>`).join('')}
         </select>
@@ -360,7 +383,7 @@ function renderArchive() {
     .reverse()
     .filter(([id, entry]) => findWork(id) && STATUSES.includes(entry.status))
     .sort(([, a], [, b]) => b.savedAt.localeCompare(a.savedAt));
-  const tracks = allTracks(works);
+  const tracks = allTracks(allWorks());
   const counts = { all: entries.length, want: 0, watching: 0, watched: 0, ost: tracks.length };
   entries.forEach(([, entry]) => { counts[entry.status] += 1; });
 
@@ -396,7 +419,7 @@ function monthLabel(month) {
 
 function renderMy() {
   const month = today().slice(0, 7);
-  const stats = monthlyStats(month, works);
+  const stats = monthlyStats(month, allWorks());
   document.getElementById('stats-month').textContent = monthLabel(month);
   document.getElementById('stats-watched').textContent = stats.watched;
   document.getElementById('stats-rating').textContent = stats.averageRating ?? '-';
@@ -540,6 +563,13 @@ document.getElementById('country-chips').addEventListener('click', (event) => {
   renderExplore();
 });
 
+document.getElementById('more-button').addEventListener('click', async () => {
+  const loading = loadMore(state.filters.country);
+  renderMore();
+  await loading;
+  if (parseRoute().view === 'explore') renderMore();
+});
+
 filterSelects.forEach((select) => {
   select.addEventListener('change', () => {
     state.filters[select.dataset.filter] = select.value;
@@ -657,7 +687,7 @@ ottForm.addEventListener('submit', (event) => {
 // 월간 리포트 공유: 숫자 요약만 공유하고 작품 제목·구독 정보는 넣지 않는다
 document.getElementById('share-report').addEventListener('click', async () => {
   const month = today().slice(0, 7);
-  const stats = monthlyStats(month, works);
+  const stats = monthlyStats(month, allWorks());
   const text = [`SCENE SIDE ${monthLabel(month)} 리포트`, `감상 완료 ${stats.watched}편`,
     stats.averageRating && `평균 별점 ${stats.averageRating}`, stats.topGenre && `많이 본 장르 ${stats.topGenre}`]
     .filter(Boolean).join(' · ');
