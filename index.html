@@ -93,12 +93,11 @@
                 <input id="explore-search" class="search-bar-input" type="search" placeholder="작품명, 시대, 소재, OST로 검색">
             </form>
 
+            <div id="country-chips" class="country-chips" role="group" aria-label="국가"></div>
+
             <details class="filter-panel">
                 <summary class="filter-toggle">필터</summary>
                 <div class="filter-grid">
-                    <label class="filter-field">국가
-                        <select data-filter="country" data-label="국가"><option value="">전체</option></select>
-                    </label>
                     <label class="filter-field">장르
                         <select data-filter="genre" data-label="장르"><option value="">전체</option></select>
                     </label>
@@ -116,6 +115,11 @@
                 <button type="button" id="reset-filters" class="text-button">초기화</button>
             </div>
             <ul id="explore-results" class="poster-grid"></ul>
+            <section id="loose-section" class="loose-section" aria-labelledby="loose-title" hidden>
+                <p id="loose-none" class="loose-none">딱 맞는 작품은 아직 없어요.</p>
+                <h2 id="loose-title" class="loose-title"></h2>
+                <ul id="loose-results" class="poster-grid"></ul>
+            </section>
             <p id="explore-empty" class="empty-state" hidden>조건에 맞는 작품이 없어요. 검색어나 필터를 바꿔 보세요.</p>
         </section>
 
