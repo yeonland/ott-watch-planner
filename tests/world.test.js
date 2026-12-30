@@ -28,6 +28,8 @@ assert.strictEqual(run('worldAt(900).nearest.work.title'), '수리요타이');
 // '그 밖' 줄의 작품은 실제 장소 이름이 있고, 현대가 배경인 모험물은 넣지 않는다
 assert.ok(run("Object.values(WORLD_TIMES).every((t) => (t.place === 'ETC') === Boolean(t.where))"));
 assert.ok(run("!WORLD_TIMES['쥬라기 공원'] && !WORLD_TIMES['어벤져스']"));
+// 시간을 넘나드는 작품은 카탈로그에 있고 그래프와 겹치지 않는다
+assert.deepStrictEqual(run('Object.keys(WORLD_DRIFT).filter((title) => WORLD_TIMES[title] || !works.some((work) => work.title === title))'), []);
 // 같은 줄의 작품끼리 겹치지 않는다
 for (const [place] of run('WORLD_PLACES').slice(1)) {
   const packed = run(`packLane(worldItems().filter((item) => item.place === '${place}')).map(({ left, length, row, work }) => [row, left, left + Math.max(length, [...work.title].length * 12.5)])`);

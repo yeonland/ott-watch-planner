@@ -85,6 +85,9 @@ function drawWorldChart() {
     ${lanes}<div class="world-cursor" id="world-cursor" aria-hidden="true"></div>`;
   document.getElementById('world-all').innerHTML = items.map((item) => `
     <li><span>${esc(item.when)}</span><a href="#/work/${item.work.id}">${esc(item.work.title)}</a><span>${placeName(item)}</span></li>`).join('');
+  const drift = document.getElementById('world-drift');
+  drift.innerHTML = Object.entries(WORLD_DRIFT).map(([title, when]) => worldCard(works.find((work) => work.title === title), when)).join('');
+  fillPosters(drift);
   world.drawn = true;
 }
 
@@ -150,8 +153,12 @@ function stepWorld(direction) {
 
 // 작품 상세에 붙는 링크
 function worldLink(work) {
+  if (work.loaded) return '';
+  if (WORLD_DRIFT[work.title]) {
+    return `<p class="stats-note tl-detail-note">배경 ${esc(WORLD_DRIFT[work.title])} · <a href="#/timeline?view=world">세계 연표에서 보기</a></p>`;
+  }
   const time = WORLD_TIMES[work.title];
-  return time && !work.loaded
+  return time
     ? `<p class="stats-note tl-detail-note">배경 ${esc(time.when)} · <a href="#/timeline?view=world&year=${time.from}">세계 연표에서 보기</a></p>` : '';
 }
 
